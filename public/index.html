@@ -670,22 +670,15 @@ body.auth-open{overflow:hidden}
 .auth-brand{display:flex;align-items:center;gap:.8rem;margin-bottom:1.4rem}
 .auth-brand h1{font-size:1.3rem;color:var(--gold-soft)}
 .auth-lead{font-family:var(--serif);font-size:1.5rem;margin-bottom:1rem}
-.role-switch{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;padding:.3rem;border-radius:14px;background:var(--navy-900);border:1px solid var(--line);margin-bottom:1.3rem}
-.role-tab{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;transition:.25s}
-.role-tab .icon{width:18px;height:18px}
-.role-tab[aria-selected="true"]{background:var(--gold);color:var(--navy-900)}
-.auth-form{display:flex;flex-direction:column;gap:.9rem;animation:fadeUp .35s ease}
-.auth-form > p{font-size:.88rem;color:var(--muted)}
+.auth-form{display:flex;flex-direction:column;gap:.65rem}
 .input-ic{position:relative}
 .input-ic > .icon{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--gold);width:17px;height:17px;pointer-events:none}
 .input-ic .input{padding-left:2.5rem}
+#loginPassword{padding-right:3rem}
 .input-ic .pw-toggle{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center}
 .input-ic .pw-toggle:hover{color:var(--gold-soft);background:var(--navy-700)}
 .btn-block{width:100%}
-.demo-hint{font-size:.78rem;color:var(--muted);text-align:center;display:flex;align-items:center;justify-content:center;gap:.4rem;flex-wrap:wrap}
-.auth-perks{list-style:none;display:flex;flex-direction:column;gap:.45rem;font-size:.84rem;color:#c3cad8}
-.auth-perks li{display:flex;gap:.5rem;align-items:center}
-.auth-perks .icon{color:var(--success);width:15px;height:15px;stroke-width:2.4}
+.demo-hint{margin-top:1rem;font-size:.8rem;color:var(--muted);text-align:center}
 
 /* User chip */
 .user-chip{display:flex;align-items:center;gap:.6rem;padding:.3rem .35rem .3rem .4rem;border-radius:999px;border:1px solid var(--line);background:var(--navy-800)}
@@ -1294,46 +1287,24 @@ body.auth-open{overflow:hidden}
   <div class="auth-card" id="authCard">
     <div class="auth-brand">
       <span class="logo" aria-hidden="true"><svg class="icon brand"><use href="#i-brand"/></svg></span>
-      <div><h1>Andromeda Royalty Cruise</h1><p class="tagline">Welcome aboard</p></div>
+      <h1>Andromeda Royalty Cruise</h1>
     </div>
-    <p class="auth-lead" id="authLead">How would you like to continue?</p>
-    <p class="demo-hint" id="demoNotice">Demo reservations are saved in this browser. Use sample passenger details.</p>
-    <div class="role-switch" role="tablist" aria-label="Choose account type">
-      <button type="button" class="role-tab" role="tab" id="roleGuest" aria-selected="true" aria-controls="guestForm" data-role="guest"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> Guest</button>
-      <button type="button" class="role-tab" role="tab" id="roleAdmin" aria-selected="false" aria-controls="adminForm" data-role="admin"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Admin</button>
-    </div>
-
-    <form class="auth-form" id="guestForm" role="tabpanel" aria-labelledby="roleGuest" novalidate>
-      <p>Browse voyages and make reservations. No account needed.</p>
-      <ul class="auth-perks">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Search and book any cruise</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Apply PWD discounts and vouchers</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> View, print, or cancel your bookings</li>
-      </ul>
+    <h2 class="auth-lead" id="authLead">Sign in</h2>
+    <form class="auth-form" id="loginForm" novalidate>
       <div class="field">
-        <label for="guestDisplay">Your first name <span class="muted">(optional)</span></label>
-        <div class="input-ic"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><input id="guestDisplay" class="input" type="text" maxlength="30" autocomplete="given-name" placeholder="e.g. Juan" aria-describedby="guestDisplay-error"></div>
-        <p class="field-error" id="guestDisplay-error" aria-live="polite"></p>
+        <label for="loginName">Name</label>
+        <div class="input-ic"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><input id="loginName" class="input" type="text" autocomplete="username" required aria-describedby="loginName-error"></div>
+        <p class="field-error" id="loginName-error" aria-live="polite"></p>
       </div>
-      <button type="submit" class="btn btn-block">Continue as Guest <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <div class="input-ic"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><input id="loginPassword" class="input" type="password" autocomplete="current-password" required aria-describedby="loginPassword-error">
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password" aria-controls="loginPassword"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
+        <p class="field-error" id="loginPassword-error" aria-live="polite"></p>
+      </div>
+      <button type="submit" class="btn btn-block">Sign in</button>
     </form>
-
-    <form class="auth-form hidden" id="adminForm" role="tabpanel" aria-labelledby="roleAdmin" novalidate>
-      <p>Sign in to manage reservations, cabin occupancy, and reports.</p>
-      <div class="field">
-        <label for="adminUser">Username</label>
-        <div class="input-ic"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><input id="adminUser" class="input" type="text" autocomplete="username" placeholder="admin" aria-describedby="adminUser-error"></div>
-        <p class="field-error" id="adminUser-error" aria-live="polite"></p>
-      </div>
-      <div class="field">
-        <label for="adminPass">Password</label>
-        <div class="input-ic"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><input id="adminPass" class="input" type="password" autocomplete="current-password" placeholder="••••••••" aria-describedby="adminPass-error">
-          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
-        <p class="field-error" id="adminPass-error" aria-live="polite"></p>
-      </div>
-      <button type="submit" class="btn btn-block" id="adminSubmit"><svg class="icon" aria-hidden="true"><use href="#i-log-in"/></svg> Sign in as Admin</button>
-      <p class="demo-hint"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg> Demo account: <span class="code">admin</span> / <span class="code">admin123</span></p>
-    </form>
+    <p class="demo-hint" id="demoNotice">Use sample sign-in and passenger details. Demo bookings stay in this browser.</p>
   </div>
 </div>
 
@@ -1788,6 +1759,13 @@ function clearError(input){
   if (box) box.textContent = '';
 }
 
+function passengerNameError(name){
+  if (!name) return 'Full name is required.';
+  if (!/^[A-Za-zÑñ\s]+$/.test(name)) return 'Use letters and spaces only.';
+  if (name.replace(/\s/g, '').length < 2) return 'Please enter your full name.';
+  return '';
+}
+
 function validateStep(n){
   const problems = [];
   let firstBad = null;
@@ -1808,10 +1786,8 @@ function validateStep(n){
   }
 
   if (n === 2){
-    const name = state.name.trim();
-    if (!name) fail($('#guestName'), 'Full name is required.');
-    else if (!/^[A-Za-zÑñ\s]+$/.test(name)) fail($('#guestName'), 'Use letters and spaces only.');
-    else if (name.replace(/\s/g, '').length < 2) fail($('#guestName'), 'Please enter your full name.');
+    const nameError = passengerNameError(state.name.trim());
+    if (nameError) fail($('#guestName'), nameError);
 
     if (!state.email.trim()) fail($('#guestEmail'), 'Email address is required.');
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(state.email.trim())) fail($('#guestEmail'), 'Enter a valid email, like name@email.com.');
@@ -2179,9 +2155,9 @@ function clearAllBookings(){
    password on a server, never in the browser.
    ========================================================= */
 const SESSION_KEY = 'andromeda_session_v1';
-const ADMIN_ACCOUNT = { username:'admin', password:'admin123' };
+const ADMIN_ACCOUNT = { name:'admin', password:'admin' };
 let session = loadSession();
-let failedLogins = 0, lockUntil = 0;
+let failedAdminLogins = 0, adminLockUntil = 0;
 
 function loadSession(){
   try {
@@ -2214,13 +2190,7 @@ function applySession(){
   $('#goBookingsBtn span').textContent = admin ? 'Open Dashboard' : 'View My Bookings';
   if ((currentView === 'admin' && !admin) || (currentView === 'bookings' && admin)) showView('book');
   refreshAll();
-}
-
-function switchRole(role){
-  $$('.role-tab').forEach(t => t.setAttribute('aria-selected', t.dataset.role === role));
-  $('#guestForm').classList.toggle('hidden', role !== 'guest');
-  $('#adminForm').classList.toggle('hidden', role !== 'admin');
-  setTimeout(() => (role === 'admin' ? $('#adminUser') : $('#guestDisplay')).focus(), 50);
+  if (!signedIn) $('#loginName').focus();
 }
 
 function shakeAuth(){
@@ -2228,70 +2198,73 @@ function shakeAuth(){
   card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
 }
 
-function signInGuest(e){
-  e.preventDefault();
-  const input = $('#guestDisplay');
-  const name = input.value.trim().replace(/\s+/g, ' ');
-  if (name && !/^[A-Za-zÑñ\s.'-]{2,30}$/.test(name)){
-    setError(input, 'Use letters only (2–30 characters), or leave it blank.');
-    notify('error', 'Check your name', 'Names can only contain letters and spaces.');
-    shakeAuth(); input.focus();
-    return;
-  }
-  clearError(input);
-  session = { role:'guest', name:name || 'Guest' };
-  saveSession(); applySession();
-  if (name && !state.name){ state.name = name; $('#guestName').value = name; }
-  window.scrollTo({ top:0 });
-  notify('success', name ? `Welcome aboard, ${name}!` : 'Welcome aboard!', 'You’re browsing as a guest. Choose a voyage to get started.');
+function setPasswordVisible(visible){
+  $('#loginPassword').type = visible ? 'text' : 'password';
+  const toggle = $('#pwToggle');
+  toggle.innerHTML = ic(visible ? 'eye-off' : 'eye');
+  toggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
 }
 
-function signInAdmin(e){
-  e.preventDefault();
-  const userEl = $('#adminUser'), passEl = $('#adminPass');
+function checkAdminPassword(input){
   const now = Date.now();
-  if (now < lockUntil){
-    notify('warning', 'Too many attempts', `Please wait ${Math.ceil((lockUntil - now) / 1000)} seconds before trying again.`);
-    return;
+  if (now < adminLockUntil){
+    const seconds = Math.ceil((adminLockUntil - now) / 1000);
+    setError(input, `Too many attempts. Try again in ${plural(seconds, 'second')}.`);
+    return false;
   }
-  clearError(userEl); clearError(passEl);
-  let bad = false;
-  if (!userEl.value.trim()){ setError(userEl, 'Enter your username.'); bad = true; }
-  if (!passEl.value){ setError(passEl, 'Enter your password.'); bad = true; }
-  if (bad){ notify('error', 'Missing details', 'Username and password are both required.'); shakeAuth(); (userEl.value.trim() ? passEl : userEl).focus(); return; }
-
-  if (userEl.value.trim().toLowerCase() !== ADMIN_ACCOUNT.username || passEl.value !== ADMIN_ACCOUNT.password){
-    failedLogins++;
-    setError(passEl, 'Incorrect username or password.');
-    shakeAuth(); passEl.select();
-    if (failedLogins >= 3){
-      lockUntil = Date.now() + 15000; failedLogins = 0;
-      lockAdminButton();
-      notify('error', 'Sign-in locked', 'Too many failed attempts. Try again in 15 seconds.');
-    } else {
-      notify('error', 'Sign-in failed', `Incorrect username or password. ${3 - failedLogins} attempt${3 - failedLogins === 1 ? '' : 's'} left.`);
-    }
-    return;
+  if (input.value === ADMIN_ACCOUNT.password){
+    failedAdminLogins = 0;
+    return true;
   }
-  failedLogins = 0;
-  passEl.value = '';
-  session = { role:'admin', name:'Admin' };
-  saveSession(); applySession();
-  showView('admin');
-  notify('success', 'Signed in as Admin', 'You can now manage all reservations.');
+  failedAdminLogins++;
+  if (failedAdminLogins === 3){
+    adminLockUntil = now + 15000;
+    failedAdminLogins = 0;
+    setError(input, 'Too many attempts. Try again in 15 seconds.');
+  } else {
+    setError(input, `Incorrect password. ${plural(3 - failedAdminLogins, 'attempt')} left.`);
+  }
+  return false;
 }
 
-function lockAdminButton(){
-  const btn = $('#adminSubmit');
-  const original = btn.innerHTML;
-  btn.disabled = true;
-  const tick = () => {
-    const left = Math.ceil((lockUntil - Date.now()) / 1000);
-    if (left <= 0){ btn.disabled = false; btn.innerHTML = original; return; }
-    btn.innerHTML = `${ic('lock')} Locked · ${left}s`;
-    setTimeout(tick, 500);
-  };
-  tick();
+function signIn(e){
+  e.preventDefault();
+  const nameInput = $('#loginName'), passwordInput = $('#loginPassword');
+  const name = nameInput.value.trim().replace(/\s+/g, ' ');
+  const hasPassword = !!passwordInput.value.trim();
+  clearError(nameInput);
+  clearError(passwordInput);
+  if (!name) setError(nameInput, 'Enter your name.');
+  if (!hasPassword) setError(passwordInput, 'Enter your password.');
+  if (!name || !hasPassword){
+    shakeAuth();
+    (name ? passwordInput : nameInput).focus();
+    return;
+  }
+
+  const admin = name.toLowerCase() === ADMIN_ACCOUNT.name;
+  if (admin && !checkAdminPassword(passwordInput)){
+    shakeAuth();
+    passwordInput.focus();
+    passwordInput.select();
+    return;
+  }
+
+  e.currentTarget.reset();
+  setPasswordVisible(false);
+  session = admin ? { role:'admin', name:'Admin' } : { role:'guest', name };
+  saveSession(); applySession();
+  if (admin){
+    showView('admin');
+    notify('success', 'Signed in as Admin', 'You can now manage all reservations.');
+    return;
+  }
+  if (!state.name && !passengerNameError(name)){
+    state.name = name;
+    $('#guestName').value = name;
+  }
+  window.scrollTo({ top:0 });
+  notify('success', `Welcome aboard, ${name}!`, 'Choose a voyage to get started.');
 }
 
 function signOut(){
@@ -2303,13 +2276,11 @@ function signOut(){
     confirmText:'Sign out',
     cancelText:'Stay signed in',
     onConfirm:() => {
-      const wasAdmin = isAdmin();
       session = null;
       saveSession();
       resetBooking();
       showView('book');
       applySession();
-      switchRole(wasAdmin ? 'admin' : 'guest');
       notify('info', 'Signed out', 'See you on your next voyage.');
     }
   });
@@ -2594,20 +2565,13 @@ function resetBooking(){
 /* =========================================================
    EVENT WIRING
    ========================================================= */
-// Sign-in & roles
-$$('.role-tab').forEach(t => t.addEventListener('click', () => switchRole(t.dataset.role)));
-$('#guestForm').addEventListener('submit', signInGuest);
-$('#adminForm').addEventListener('submit', signInAdmin);
-$('#guestDisplay').addEventListener('input', e => clearError(e.target));
-['#adminUser', '#adminPass'].forEach(id => $(id).addEventListener('input', () => { clearError($('#adminUser')); clearError($('#adminPass')); }));
-$('#pwToggle').addEventListener('click', () => {
-  const pw = $('#adminPass'), show = pw.type === 'password';
-  pw.type = show ? 'text' : 'password';
-  $('#pwToggle').innerHTML = ic(show ? 'eye-off' : 'eye');
-  $('#pwToggle').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-  $('#pwToggle').setAttribute('aria-pressed', show);
-  pw.focus();
+// Sign-in
+$('#loginForm').addEventListener('submit', signIn);
+$('#loginForm').addEventListener('input', e => {
+  clearError(e.target);
+  if (e.target.id === 'loginName') clearError($('#loginPassword'));
 });
+$('#pwToggle').addEventListener('click', () => setPasswordVisible($('#loginPassword').type === 'password'));
 $('#signOutBtn').addEventListener('click', signOut);
 
 // Admin dashboard

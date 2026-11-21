@@ -2,6 +2,8 @@
 
 Andromeda is a static cruise reservation demo. Guest and admin sessions, bookings, and cabin availability are stored or calculated in the current browser. Use sample passenger details when trying the booking flow.
 
+Guests can sign in with any nonblank name and sample password. The demo admin uses `admin` for both fields.
+
 ## Deploy to Vercel
 
 1. Import this GitHub repository as a new Vercel project.
