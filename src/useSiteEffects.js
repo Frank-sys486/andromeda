@@ -41,7 +41,7 @@ export function useSiteEffects(view, setActiveSection, setScrolled) {
       const y = window.scrollY
       setScrolled(y > 40 || view !== 'book')
       if (!reduceMotion && view === 'book' && y < window.innerHeight * 1.2) {
-        hero.style.transform = `translateY(${y * 0.35}px) scale(1.08)`
+        hero.style.transform = `translateY(${y * 0.12}px) scale(1.12)`
       }
       frame = null
     }

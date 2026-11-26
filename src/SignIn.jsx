@@ -4,7 +4,7 @@ import { FieldError, HERO_BACKGROUND, Icon } from './ui.jsx'
 
 const ADMIN_ACCOUNT = { name: 'admin', password: 'admin' }
 
-export default function SignIn({ onSignIn, adminAttempts }) {
+export default function SignIn({ onSignIn, onCancel, returnFocus, adminAttempts }) {
   const formName = useRef(null)
   const formPassword = useRef(null)
   const card = useRef(null)
@@ -13,7 +13,26 @@ export default function SignIn({ onSignIn, adminAttempts }) {
   const [visible, setVisible] = useState(false)
   const [errors, setErrors] = useState({})
 
-  useEffect(() => formName.current.focus(), [])
+  useEffect(() => {
+    formName.current.focus()
+    return () => { if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true }) }
+  }, [returnFocus])
+
+  function keyDown(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onCancel()
+    }
+    if (event.key !== 'Tab') return
+    const items = card.current.querySelectorAll('button, input')
+    const first = items[0]
+    const last = items[items.length - 1]
+    if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+      event.preventDefault()
+      const target = event.shiftKey ? last : first
+      target.focus()
+    }
+  }
 
   function reject(nextErrors, field) {
     setErrors(nextErrors)
@@ -65,9 +84,14 @@ export default function SignIn({ onSignIn, adminAttempts }) {
   }
 
   return (
-    <div className="auth" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authLead" aria-describedby="demoNotice">
+    <div className="auth" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authLead" aria-describedby="demoNotice" onKeyDown={keyDown}>
       <div className="auth-bg" id="authBg" style={{ backgroundImage: HERO_BACKGROUND }} />
+      <div className="auth-story" aria-hidden="true">
+        <p>Sail the<br />Philippine seas<br /><em>in royal comfort.</em></p>
+        <span>Philippine island voyages</span>
+      </div>
       <div className="auth-card" id="authCard" ref={card}>
+        <button type="button" className="btn btn-ghost btn-sm auth-back" onClick={onCancel}><Icon name="arrow-left" /> Continue browsing</button>
         <div className="auth-brand">
           <span className="logo" aria-hidden="true"><Icon name="brand" className="brand" /></span>
           <h1>Andromeda Royalty Cruise</h1>

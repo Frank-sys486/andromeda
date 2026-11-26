@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import Booking, { BookingBanner } from './Booking.jsx'
-import { addSampleBookings, bookedBy, calculate, createBookingRecord, fmt, fmtDate, freshState, getCabin, getRoute, passengerNameError, plural, remaining, STORAGE_KEY } from './domain.js'
+import { addSampleBookings, bookedBy, calculate, createBookingRecord, fmt, fmtDate, freshState, getCabin, getRoute, isAuthorized, passengerNameError, plural, remaining, STORAGE_KEY } from './domain.js'
 import { Footer, Home } from './Home.jsx'
 import Receipt from './Receipt.jsx'
 import { Admin, MyBookings } from './Reservations.jsx'
@@ -21,7 +21,7 @@ const RECEIPT_STEPS = ['Verifying passenger details', 'Applying discounts', 'Res
 function readSession() {
   try {
     const value = JSON.parse(localStorage.getItem(SESSION_KEY))
-    return value?.role === 'guest' || value?.role === 'admin' ? value : null
+    return isAuthorized(value) ? value : null
   } catch {
     return null
   }
@@ -36,29 +36,30 @@ function readBookings(raw) {
   }
 }
 
-function Header({ session, view, scrolled, activeSection, bookingCount, onNavigate, onSection, onSignOut }) {
+function Header({ session, view, scrolled, activeSection, bookingCount, onNavigate, onSection, onSignIn, onSignOut }) {
   const admin = session?.role === 'admin'
   return (
     <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
-      <div className="brand">
+      <a className="brand" href="#home" onClick={onSection} aria-label="Andromeda Royalty Cruise — home">
         <span className="logo" aria-hidden="true"><Icon name="brand" className="brand" /></span>
-        <div><h1>Andromeda Royalty Cruise</h1><p className="tagline">Voyages across the Philippine seas</p></div>
-      </div>
+        <div><h1>Andromeda <small>Royalty Cruise</small></h1><p className="tagline">Voyages across the Philippine seas</p></div>
+      </a>
       <div className="header-right">
         <nav className="nav-links" aria-label="Page sections">
           {NAVIGATION.map(([id, label]) => <a key={id} href={`#${id}`} data-section={id} className={activeSection === id ? 'active' : ''} onClick={onSection}>{label}</a>)}
         </nav>
         <nav className="tabs" role="tablist" aria-label="Main sections">
-          <button type="button" className="tab" role="tab" id="tab-book" aria-controls="view-book" aria-selected={view === 'book'} onClick={() => onNavigate('book', 'booking')}>
+          <button type="button" className="tab" role="tab" id="tab-book" aria-label="Book a Cruise" aria-controls="view-book" aria-selected={view === 'book'} onClick={() => onNavigate('book', 'booking')}>
             <Icon name="ship" /> <span>Book a Cruise</span>
           </button>
-          <button type="button" className={`tab${admin ? ' hidden' : ''}`} role="tab" id="tab-bookings" aria-controls="view-bookings" aria-selected={view === 'bookings'} onClick={() => onNavigate('bookings')}>
+          {session && !admin && <button type="button" className="tab" role="tab" id="tab-bookings" aria-label={`My Bookings, ${bookingCount} confirmed`} aria-controls="view-bookings" aria-selected={view === 'bookings'} onClick={() => onNavigate('bookings')}>
             <Icon name="clipboard" /> <span>My Bookings</span> <span className="badge" id="bookingCount">{bookingCount}</span>
-          </button>
-          <button type="button" className={`tab${admin ? '' : ' hidden'}`} role="tab" id="tab-admin" aria-controls="view-admin" aria-selected={view === 'admin'} onClick={() => onNavigate('admin')}>
+          </button>}
+          {admin && <button type="button" className="tab" role="tab" id="tab-admin" aria-label="Dashboard" aria-controls="view-admin" aria-selected={view === 'admin'} onClick={() => onNavigate('admin')}>
             <Icon name="chart" /> <span>Dashboard</span>
-          </button>
+          </button>}
         </nav>
+        {!session && <button type="button" className="btn btn-ghost btn-sm" onClick={onSignIn}>Sign in</button>}
         {session && <div className="user-chip" id="userChip">
           <span className="avatar" id="userAvatar"><Icon name={admin ? 'shield' : 'user'} /></span>
           <div className="user-meta"><strong id="userName">{session.name}</strong><small id="userRole">{admin ? 'Administrator' : 'Guest access'}</small></div>
@@ -86,6 +87,7 @@ function ReceiptLoader({ step }) {
 
 export default function App() {
   const [session, setSession] = useState(readSession)
+  const [authTarget, setAuthTarget] = useState(null)
   const [bookings, setBookings] = useState(readBookings)
   const latestBookings = useRef(bookings)
   const [draft, setDraft] = useState(freshState)
@@ -102,15 +104,16 @@ export default function App() {
   const adminAttempts = useRef({ lockUntil: 0, failed: 0 })
   const timers = useRef([])
   const [loaderStep, setLoaderStep] = useState(null)
+  const authorized = isAuthorized(session)
   const admin = session?.role === 'admin'
   const guestBookings = bookings.filter(booking => bookedBy(booking) === 'guest')
   const bookingCount = guestBookings.filter(booking => booking.status === 'Confirmed').length
   useSiteEffects(view, setActiveSection, setScrolled)
 
   useEffect(() => {
-    document.body.classList.toggle('auth-open', !session)
+    document.body.classList.toggle('auth-open', !!authTarget)
     return () => document.body.classList.remove('auth-open')
-  }, [session])
+  }, [authTarget])
 
   useLayoutEffect(() => {
     if (!scroll) return
@@ -167,9 +170,19 @@ export default function App() {
     setScroll({ target, behavior: smooth ? 'smooth' : 'instant' })
   }
 
+  function requestAccess(next, target) {
+    if (!authorized) {
+      setAuthTarget({ view: next, target, trigger: document.activeElement })
+      return
+    }
+    navigate(next, target)
+  }
+
   function goToSection(event) {
     event.preventDefault()
-    navigate('book', event.currentTarget.hash.slice(1))
+    const target = event.currentTarget.hash.slice(1)
+    if (target === 'booking') requestAccess('book', target)
+    else navigate('book', target)
   }
 
   function resetWizard() {
@@ -189,19 +202,19 @@ export default function App() {
     }))
     if (startingOver || draft.routeId !== id) {
       const route = getRoute(id)
-      notify('info', 'Cruise selected', `${route.name} · ${plural(route.nights, 'night')}. Now pick a sailing date.`)
+      notify('info', 'Cruise selected', `${route.name} · ${plural(route.nights, 'night')}. Continue to choose a sailing date.`)
     }
-    if (fromShowcase) navigate('book', 'booking')
+    if (fromShowcase) requestAccess('book', 'booking')
   }
 
   function signIn(next) {
     saveSession(next)
+    setAuthTarget(null)
+    navigate(authTarget?.view || (next.role === 'admin' ? 'admin' : 'book'), authTarget?.target)
     if (next.role === 'admin') {
-      navigate('admin')
       notify('success', 'Signed in as Admin', 'You can now manage all reservations.')
     } else {
       if (!passengerNameError(next.name)) setDraft(current => ({ ...current, name: current.name || next.name }))
-      navigate('book')
       notify('success', `Welcome aboard, ${next.name}!`, 'Choose a voyage to get started.')
     }
   }
@@ -223,6 +236,10 @@ export default function App() {
   }
 
   function book(draftAtConfirmation) {
+    if (!authorized) {
+      requestAccess('book', 'booking')
+      return
+    }
     const { routeId, date, cabinId, pax } = draftAtConfirmation
     function unavailable() {
       if (remaining(latestBookings.current, routeId, date, cabinId) >= pax) return false
@@ -249,6 +266,10 @@ export default function App() {
   }
 
   function confirmBooking() {
+    if (!authorized) {
+      requestAccess('book', 'booking')
+      return
+    }
     const route = getRoute(draft.routeId)
     const cabin = getCabin(draft.cabinId)
     setDialog({
@@ -328,31 +349,34 @@ export default function App() {
 
   return (
     <>
-      <div className={`${view === 'book' ? '' : 'in-app-view'} ${admin ? 'is-admin' : ''}`} inert={!session || !!dialog || loaderStep !== null}>
+      <div className={`${view === 'book' ? '' : 'in-app-view'} ${admin ? 'is-admin' : ''}`} inert={!!authTarget || !!dialog || loaderStep !== null}>
         <Header session={session} view={view} scrolled={scrolled} activeSection={activeSection} bookingCount={bookingCount}
-          onNavigate={navigate} onSection={goToSection} onSignOut={signOut} />
+          onNavigate={requestAccess} onSection={goToSection} onSignIn={() => setAuthTarget({ trigger: document.activeElement })} onSignOut={signOut} />
         <Home visible={view === 'book'} goToSection={goToSection} onChooseRoute={id => selectRoute(id, true)} />
         <main>
           <section id="view-book" className={view === 'book' ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-book">
             <BookingBanner />
-            <Booking key={wizardKey} draft={draft} setDraft={setDraft} bookings={bookings} notify={notify}
+            {authorized ? <Booking key={wizardKey} draft={draft} setDraft={setDraft} bookings={bookings} notify={notify}
               onSelectRoute={selectRoute} onConfirm={confirmBooking} receipt={receipt} onPrint={print}
               onOpenBookings={() => navigate(admin ? 'admin' : 'bookings')} admin={admin} onReset={() => {
                 resetWizard()
                 navigate('book', 'progress')
                 notify('info', 'New booking started', 'Choose your next voyage.')
-              }} />
+              }} /> : <div className="card booking-access">
+                <div><h3>Sign in to reserve your voyage</h3><p className="muted">Explore the islands and the yacht freely. Sign in when you’re ready to book.</p></div>
+                <button type="button" className="btn" onClick={() => requestAccess('book', 'booking')}>Sign in to book <Icon name="arrow-right" /></button>
+              </div>}
           </section>
-          <MyBookings visible={view === 'bookings'} bookings={guestBookings} onStart={() => navigate('book', 'booking')} onView={viewBooking} onCancel={cancelBooking} />
+          {authorized && <MyBookings visible={view === 'bookings'} bookings={guestBookings} onStart={() => requestAccess('book', 'booking')} onView={viewBooking} onCancel={cancelBooking} />}
           {admin && <Admin visible={view === 'admin'} bookings={bookings} onSeed={seed} onClear={clearAll} onView={viewBooking} onCancel={cancelBooking} onDelete={deleteBooking} />}
         </main>
         <Footer />
       </div>
-      {!session && <SignIn onSignIn={signIn} adminAttempts={adminAttempts} />}
+      {authTarget && <SignIn onSignIn={signIn} onCancel={() => setAuthTarget(null)} returnFocus={authTarget.trigger} adminAttempts={adminAttempts} />}
       <ToastStack toasts={toasts} onClose={closeToast} />
       {dialog && <Dialog options={dialog} onClose={() => setDialog(null)} />}
       {loaderStep !== null && <ReceiptLoader step={loaderStep} />}
-      {printBooking && createPortal(<Receipt booking={printBooking} />, document.getElementById('printRoot'))}
+      {authorized && printBooking && createPortal(<Receipt booking={printBooking} />, document.getElementById('printRoot'))}
     </>
   )
 }

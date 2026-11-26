@@ -4,6 +4,8 @@ Andromeda is a cruise reservation demo built with React, Vite, and Three.js. Ses
 
 Guests can sign in with any nonblank name and sample password. The demo admin uses `admin` for both fields.
 
+The landing page, voyages, onboard content, and 3D tour are public. Booking actions ask visitors to sign in, retain the selected voyage, and continue to reservations afterward. Visitors can dismiss sign-in with **Continue browsing** or Escape. The booking wizard and saved reservations only render for a supported signed-in session. This is a browser-local demo gate, not server-verified authentication.
+
 ## Run locally
 
 Use Node.js 22.12+ or 24.
@@ -19,4 +21,18 @@ To verify the production build, run `npm run build` followed by `npm run preview
 
 Import the repository, leave the Root Directory set to the repository root, and deploy with the Vite preset. Vercel runs `npm run build` and serves `dist/`. The homepage is at `/`, and `/index-2.html` redirects there.
 
-The app needs no environment variables. Photos and fonts are served by external providers. The 3D tour loads Three.js on demand and requires WebGL.
+The app needs no environment variables. Photos are served by Wikimedia Commons. Bodoni Moda and Manrope are self-hosted in `public/fonts/`, with their licenses and source list. The 3D tour loads Three.js on demand and requires WebGL.
+
+## Design and browser review
+
+The detailed visual system is in [DESIGN.md](DESIGN.md). The redesign keeps the route data, cabin prices, local reservation behavior, and interactive yacht model.
+
+1. Run `npm run dev` and open the local URL printed by Vite.
+2. Use a private/incognito window to check the signed-out state. The homepage should open immediately with usable destinations, onboard content, and the 3D tour. There should be no sign-in overlay, reservation form, saved bookings, or dashboard.
+3. At desktop width, check the wordmark, yacht photograph, all five voyages, onboard imagery, and public reservation prompt. Repeat at 390px and 320px: navigation and actions should fit, images should stack, and the page should not scroll sideways.
+4. Select **Take the 3D tour**. Drag the yacht, zoom, pause rotation, hide/show labels, reset, and enter/exit fullscreen. Focus the canvas and try arrow keys, plus/minus, and 0. On a touch device, test drag and pinch.
+5. Select **Book a Cruise**, a voyage's **Book this voyage**, or **Reserve your voyage**. Sign-in should open. Test **Continue browsing**, Escape, and keyboard Tab/Shift+Tab containment. Reopen sign-in and enter sample details; the selected voyage should remain selected and the page should continue to reservations. Choose a sailing and cabin, then complete a sample booking. Check the total, receipt, My Bookings, refresh persistence, and receipt print preview.
+6. Enable your device's Reduce Motion setting and reload. Content should remain visible, entrances and photo movement should stop, and the 3D controls should still work.
+7. Sign out: the public homepage should remain usable, and the reservation form and saved bookings should disappear. Use the header's **Sign in** with `admin` / `admin` to check the dashboard, filters, and receipt dialog. Keep existing bookings unless you intend to cancel or delete them.
+
+Validation for this redesign is source linting only; browser appearance and interactions need the manual review above. Bookings remain local to this browser. A real booking service and payments are separate work.

@@ -58,6 +58,9 @@ export const MAX_PAX = 6;
 export const STORAGE_KEY = 'andromeda_bookings_v1';
 export const STEP_NAMES = ['Select Cruise','Passenger Details','Discounts & Review','Summary & Receipt'];
 
+// shortcut: trusts the browser's demo session, use server-verified authorization before accepting real reservations.
+export const isAuthorized = session => session?.role === 'guest' || session?.role === 'admin';
+
 
 const round2 = n => Math.round(n * 100) / 100;
 export const fmt = n => '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits:2, maximumFractionDigits:2 });

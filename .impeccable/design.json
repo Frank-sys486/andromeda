@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-26T09:26:11.911025+00:00",
+  "title": "Design System: Andromeda Royalty Cruise",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Porcelain Canvas"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Marine Green"
+      },
+      "surface-muted": {
+        "role": "neutral",
+        "displayName": "Sea-Glass Wash"
+      },
+      "tour-field": {
+        "role": "primary",
+        "displayName": "Showroom Green"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Bodoni Moda",
+        "purpose": "Expressive invitations and large marketing headlines."
+      },
+      "body": {
+        "displayName": "Manrope",
+        "purpose": "Readable instructions and controls."
+      }
+    },
+    "shadows": [
+      {
+        "name": "document-overlay",
+        "value": "0 18px 50px rgba(19,54,46,.12)",
+        "purpose": "Receipt, dialog, and receipt loader."
+      },
+      {
+        "name": "scrolled-header",
+        "value": "0 6px 25px rgba(19,54,46,.05)",
+        "purpose": "Sticky header separation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Signature decelerating motion."
+      },
+      {
+        "name": "quick",
+        "value": "160ms",
+        "purpose": "Control feedback."
+      },
+      {
+        "name": "standard",
+        "value": "320ms",
+        "purpose": "Link and interface transitions."
+      },
+      {
+        "name": "horizon-open",
+        "value": "1100ms",
+        "purpose": "Hero image opens from a 16% lower inset."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animations:none; transitions:1ms; hero transform:none",
+        "purpose": "Reduce nonessential movement; existing 3D motion limits are recorded in DESIGN.md."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1600px"
+      },
+      {
+        "name": "wrapped-header",
+        "value": "1250px"
+      },
+      {
+        "name": "tablet",
+        "value": "960px"
+      },
+      {
+        "name": "mobile",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Existing reservation action variant.",
+      "html": "<button type=\"button\" class=\"ds-button\">Reserve your voyage</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.5rem;border-radius:4px;border:1px solid var(--accent,#1b5148);background:var(--accent,#1b5148);color:var(--canvas,#f7f9f8);font-family:var(--sans,Manrope,sans-serif);font-size:1rem;font-weight:600;cursor:pointer;transition:background 160ms,color 160ms}.ds-button:hover{background:var(--accent-deep,#113f37);color:white}.ds-button:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:5px}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Existing reservation action variant.",
+      "html": "<button type=\"button\" class=\"ds-button ds-ghost\">Back</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.5rem;border-radius:4px;border:1px solid var(--accent,#1b5148);background:var(--accent,#1b5148);color:var(--canvas,#f7f9f8);font-family:var(--sans,Manrope,sans-serif);font-size:1rem;font-weight:600;cursor:pointer;transition:background 160ms,color 160ms}.ds-button:hover{background:var(--accent-deep,#113f37);color:white}.ds-button:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:5px}.ds-ghost{background:transparent;color:var(--text,#203c38);border-color:var(--surface-strong,#dbe5df)}.ds-ghost:hover{background:var(--surface-muted,#edf2ef);color:var(--accent,#1b5148)}"
+    },
+    {
+      "name": "Danger button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Existing reservation action variant.",
+      "html": "<button type=\"button\" class=\"ds-button ds-danger\">Cancel booking</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.5rem;border-radius:4px;border:1px solid var(--accent,#1b5148);background:var(--accent,#1b5148);color:var(--canvas,#f7f9f8);font-family:var(--sans,Manrope,sans-serif);font-size:1rem;font-weight:600;cursor:pointer;transition:background 160ms,color 160ms}.ds-button:hover{background:var(--accent-deep,#113f37);color:white}.ds-button:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:5px}.ds-danger{background:var(--error,#b13d42);border-color:var(--error,#b13d42);color:white}.ds-danger:hover{background:#962e33;border-color:#962e33}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Visible label and focus treatment for reservation details.",
+      "html": "<label class=\"ds-field\">Full name<input class=\"ds-input\" type=\"text\" placeholder=\"Full name\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:.35rem;font:500 .85rem var(--sans,Manrope,sans-serif);color:var(--text,#203c38)}.ds-input{padding:.75rem .9rem;border-radius:10px;background:var(--canvas,#f7f9f8);border:1px solid var(--surface-strong,#dbe5df);font:1rem var(--sans,Manrope,sans-serif);color:var(--text,#203c38);caret-color:var(--accent,#1b5148)}.ds-input::placeholder{color:var(--muted,#596f68)}.ds-input:hover{border-color:var(--accent,#1b5148)}.ds-input:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:3px}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "refersTo": "navigation-tab",
+      "description": "Ordinary named booking actions; selected state is marine green.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Main sections\"><button class=\"ds-tab ds-selected\" type=\"button\" aria-current=\"page\">Book a Cruise</button><button class=\"ds-tab\" type=\"button\">My Bookings</button></nav>",
+      "css": ".ds-tabs{display:flex;gap:.2rem}.ds-tab{min-height:42px;padding:.55rem .8rem;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--text,#203c38);font:600 .75rem var(--sans,Manrope,sans-serif);cursor:pointer}.ds-selected{background:var(--accent,#1b5148);color:white}.ds-tab:hover{background:var(--surface-strong,#dbe5df);color:var(--accent-deep,#113f37)}.ds-tab:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:5px}"
+    },
+    {
+      "name": "Confirmed status",
+      "kind": "chip",
+      "description": "Compact semantic status pill from reservation records.",
+      "html": "<span class=\"ds-status\">Confirmed</span>",
+      "css": ".ds-status{display:inline-block;padding:.2rem .65rem;border-radius:4px;background:rgba(35,108,75,.15);color:var(--success,#236c4b);border:1px solid rgba(35,108,75,.45);font:600 .72rem var(--sans,Manrope,sans-serif)}"
+    },
+    {
+      "name": "Reservation panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "A bordered working surface, reserved for transactional content.",
+      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-title\">Passenger details</h3><p class=\"ds-panel-copy\">Use sample sign-in and passenger details. Demo bookings stay in this browser.</p></section>",
+      "css": ".ds-panel{background:var(--surface,#fff);color:var(--text,#203c38);border:1px solid var(--line,#d2ddd7);border-radius:var(--radius,12px);padding:1.4rem}.ds-panel-title{font:400 1.2rem var(--serif,Georgia,serif);color:var(--accent,#1b5148);margin:0 0 .9rem}.ds-panel-copy{font:.85rem/1.65 var(--sans,Manrope,sans-serif);color:var(--muted,#596f68);margin:0}"
+    },
+    {
+      "name": "Voyage listing",
+      "kind": "custom",
+      "refersTo": "voyage-listing",
+      "description": "Unframed copy portion of the photographic marketing listing; actual live listing also contains its sourced photo.",
+      "html": "<button class=\"ds-voyage\" type=\"button\"><span class=\"ds-meta\">Palawan · 3 nights at sea</span><span class=\"ds-voyage-name\">Manila – Coron</span><span class=\"ds-description\">Shipwreck dives, Kayangan Lake, and towering limestone cliffs.</span><span class=\"ds-voyage-bottom\">From ₱10,500 <span>Book this voyage <svg class=\"ds-arrow\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></span></span></button>",
+      "css": ".ds-voyage{display:flex;flex-direction:column;gap:.7rem;text-align:left;padding:2rem 0;background:transparent;color:var(--text,#203c38);border:0;border-bottom:1px solid var(--line,#d2ddd7);cursor:pointer;max-width:440px}.ds-meta{font:.64rem var(--sans,Manrope,sans-serif);color:var(--muted,#596f68)}.ds-voyage-name{font:400 1.65rem/1.2 var(--serif,Georgia,serif);letter-spacing:-.02em}.ds-description{font:.78rem/1.8 var(--sans,Manrope,sans-serif);color:var(--muted,#596f68)}.ds-voyage-bottom{display:flex;justify-content:space-between;gap:1rem;font:600 .75rem var(--sans,Manrope,sans-serif)}.ds-voyage:hover .ds-voyage-name{color:var(--accent,#1b5148)}.ds-voyage:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:5px}.ds-arrow{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:middle}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Contemporary Yacht House",
+    "overview": "A standard, distinctive luxury presentation for Philippine voyages: porcelain surfaces, marine green, expressive Bodoni Moda headlines, Manrope controls, and open photographic listings. The actual procedural 3D yacht is the signature artifact. Source-derived documentation only; rendered appearance and runtime interactions await manual browser review. Landing-page content and the interactive tour are public. Sign-in is requested only for reservation actions or explicitly from the header, can be dismissed, and resumes the selected voyage afterward.",
+    "keyCharacteristics": [
+      "Square photographic cuts",
+      "Fine rules and open listings",
+      "Broad dark 3D showroom",
+      "Compact readable reservation surfaces",
+      "Restrained motion with reduced-motion handling"
+    ],
+    "rules": [
+      {
+        "name": "Marine action",
+        "body": "Use green for primary actions and semantic colors for statuses and destructive actions.",
+        "section": "colors"
+      },
+      {
+        "name": "Two voices",
+        "body": "Use Bodoni Moda for invitations and titles, Manrope for instructions and controls.",
+        "section": "typography"
+      },
+      {
+        "name": "Quiet surfaces",
+        "body": "Use flat marketing passages, bordered transactional panels, and shadows for existing document and overlay roles.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Preserve the actual 3D controls, keyboard paths, loading state, and fallback.",
+      "Retain current routes, prices, photo credits, and font licenses.",
+      "Keep visible field labels, error text, and focus indicators."
+    ],
+    "donts": [
+      "Do not replace the yacht with a static picture.",
+      "Do not turn marketing listings into repeated card shells.",
+      "Do not imply that browser-local reservations provide live inventory or payments."
+    ]
+  }
+}

@@ -8,9 +8,9 @@ export function BookingBanner() {
     <div className="booking-band reveal zoom" id="booking">
       <Photo id="bandImg" file={PHOTOS.fleet} width={1600} />
       <div>
-        <p className="eyebrow">Reservations</p>
         <h2>Reserve your voyage</h2>
         <p>Choose your route, tell us who's coming aboard, and we'll have your cabin ready.</p>
+        <span className="section-label">Reservations</span>
       </div>
     </div>
   )

@@ -204,7 +204,7 @@ export function Admin({ visible, bookings, onSeed, onClear, onView, onCancel, on
   return (
     <section id="view-admin" className={visible ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-admin">
       <div className="bookings-head">
-        <div><p className="eyebrow">Administrator</p><h2>Reservations dashboard</h2><p className="muted">Live overview of bookings saved on this device.</p></div>
+        <div><h2>Reservations dashboard</h2><p className="muted">Administrator · Live overview of bookings saved on this device.</p></div>
         <div className="head-actions">
           <button type="button" className="btn btn-ghost" id="seedBtn" onClick={onSeed}><Icon name="database" /> Load sample bookings</button>
           <button type="button" className="btn btn-ghost" id="clearAllBtn" disabled={!bookings.length} onClick={onClear}><Icon name="trash" /> Clear All Bookings</button>
