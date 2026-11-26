@@ -37,9 +37,17 @@ function readBookings(raw) {
 }
 
 function Header({ session, view, scrolled, activeSection, bookingCount, onNavigate, onSection, onSignIn, onSignOut }) {
+  const header = useRef(null)
   const admin = session?.role === 'admin'
+  useLayoutEffect(() => {
+    const updateHeight = () => document.documentElement.style.setProperty('--header-height', `${header.current.offsetHeight}px`)
+    updateHeight()
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(header.current)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
+    <header ref={header} className={`site-header${scrolled ? ' scrolled' : ''}`}>
       <a className="brand" href="#home" onClick={onSection} aria-label="Andromeda Royalty Cruise — home">
         <span className="logo" aria-hidden="true"><Icon name="brand" className="brand" /></span>
         <div><h1>Andromeda <small>Royalty Cruise</small></h1><p className="tagline">Voyages across the Philippine seas</p></div>

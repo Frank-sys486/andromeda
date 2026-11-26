@@ -156,7 +156,7 @@
   ],
   "narrative": {
     "northStar": "The Contemporary Yacht House",
-    "overview": "A standard, distinctive luxury presentation for Philippine voyages: porcelain surfaces, marine green, expressive Bodoni Moda headlines, Manrope controls, and open photographic listings. The actual procedural 3D yacht is the signature artifact. Source-derived documentation only; rendered appearance and runtime interactions await manual browser review. Landing-page content and the interactive tour are public. Sign-in is requested only for reservation actions or explicitly from the header, can be dismissed, and resumes the selected voyage afterward.",
+    "overview": "A standard, distinctive luxury presentation for Philippine voyages: porcelain surfaces, marine green, expressive Bodoni Moda headlines, Manrope controls, and open photographic listings. The actual procedural 3D yacht is the signature artifact. Source-derived documentation only; rendered appearance and runtime interactions await manual browser review. Landing-page content and the interactive tour are public. Sign-in is requested only for reservation actions or explicitly from the header, can be dismissed, and resumes the selected voyage afterward. The hero fills the viewport below the measured header and has no four-column highlights strip; short screens may grow to keep copy and actions readable.",
     "keyCharacteristics": [
       "Square photographic cuts",
       "Fine rules and open listings",

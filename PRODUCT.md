@@ -30,6 +30,7 @@ Present five Philippine voyages, onboard experiences, an interactive 3D yacht, a
 - User explicitly requests removal of student-project branding and a credible cruise-brand presentation.
 - Replace the existing visual identity using Impeccable while keeping the content, especially the 3D experience.
 - User chose a code-first redesign with a standard, distinctive luxury presentation and motion.
+- The hero fills the viewport below the header; the four-column highlights strip is removed at the user's request.
 
 ## Evidence on Hand
 

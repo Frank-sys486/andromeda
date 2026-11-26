@@ -64,13 +64,6 @@ export function Home({ visible, goToSection, onChooseRoute }) {
           <div className="hero-caption"><span>Philippine island voyages</span><span>Andromeda Royalty Cruise</span></div>
         </div>
       </section>
-      <div className="voyage-facts" aria-label="Highlights">
-        <p><strong>5</strong> curated routes</p>
-        <p><strong>4</strong> cabin classes</p>
-        <p><strong>2–5</strong> nights at sea</p>
-        <p>Fares from <strong>₱7,000</strong></p>
-      </div>
-
       <section className="section" id="destinations">
         <div className="section-head reveal">
           <h2>Where will you<br /><em>wake up tomorrow?</em></h2>
