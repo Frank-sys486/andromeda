@@ -24,6 +24,9 @@ Present five Philippine voyages, onboard experiences, an interactive 3D yacht, a
 - Booking reveals sailing dates after voyage selection and cabins after date selection. Review includes edit actions; mobile layouts keep the total and next action visible.
 - Preserve voyage facts, prices, imagery, booking behavior, guest/admin access, discounts, receipts, and reservation management.
 - Preserve the procedural 3D yacht and all its controls, keyboard support, lazy loading, and fallback.
+- Interior walkthroughs (cabins, pool deck, dining room, bridge, sky lounge, spa) are illustrative rooms modelled in code.
+- Reviews: labelled sample reviews plus one guest review per confirmed booking, stored in the browser; administrators can remove guest reviews.
+- The guest assistant answers from `src/domain.js` data through `api/chat.js` (Claude Haiku 5.5); it cannot create or change bookings.
 - Sessions and reservations currently live in browser local storage. A server-backed booking and payment service is outside this redesign.
 - User requests linting only; browser verification is handed to the user with steps.
 

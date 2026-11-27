@@ -24,7 +24,7 @@ export function mountYacht(wrap) {
   }
   function webglOK() {
     try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); }
-    catch (e) { return false; }
+    catch { return false; }
   }
 
   // Load three.js only when the viewer is about to be seen

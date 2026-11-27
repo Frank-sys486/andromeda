@@ -25,7 +25,7 @@ export function useSiteEffects(view, setActiveSection, setScrolled, authorized) 
       const active = entries.find(entry => entry.isIntersecting)
       if (active) setActiveSection(active.target.id)
     }, { rootMargin: '-45% 0px -50% 0px' })
-    document.querySelectorAll('#destinations, #onboard, #yacht3d, #booking').forEach(element => nav.observe(element))
+    document.querySelectorAll('#destinations, #onboard, #yacht3d, #reviews, #booking').forEach(element => nav.observe(element))
 
     return () => {
       reveal.disconnect()

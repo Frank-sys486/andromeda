@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { bookedBy, CABINS, fmt, fmtDate, getRoute, plural, remaining, ROUTES, toDate } from './domain.js'
+import { ReviewForm, ReviewList, Stars } from './Reviews.jsx'
 import { Empty, Highlight, Icon, Search } from './ui.jsx'
 
 function BookingStatus({ booking }) {
   return <span className={`pill ${booking.status === 'Cancelled' ? 'cancel' : 'ok'}`}>{booking.status}</span>
 }
 
-export function MyBookings({ visible, bookings, onStart, onView }) {
+export function MyBookings({ visible, bookings, onStart, onView, reviews, onReview }) {
   const [search, setSearch] = useState('')
   const query = search.trim()
   const normalized = query.toLowerCase()
@@ -47,6 +48,11 @@ export function MyBookings({ visible, bookings, onStart, onView }) {
             </div>
           </div>
         })}
+      </div>
+      <div className="reviews-block">
+        <h2>Reviews</h2>
+        <div className="card"><h3><Icon name="star" /> Write a review</h3><ReviewForm bookings={bookings} reviews={reviews} onSubmit={onReview} /></div>
+        <ReviewList reviews={reviews} />
       </div>
     </section>
   )
@@ -197,7 +203,25 @@ function ReservationTable({ bookings, onView, onCancel, onDelete }) {
   )
 }
 
-export function Admin({ visible, bookings, onSeed, onClear, onView, onCancel, onDelete }) {
+function GuestReviews({ reviews, onDelete }) {
+  return (
+    <div className="card">
+      <h3><Icon name="star" /> Guest reviews</h3>
+      {!reviews.length && <p className="muted small">No guest reviews yet. Sample reviews on the public page aren’t listed here.</p>}
+      <ul className="admin-reviews">
+        {reviews.map(review => <li key={review.id}>
+          <div>
+            <Stars rating={review.rating} /> <strong>{review.name}</strong> <span className="code">{review.ref}</span>
+            <p>{review.text}</p>
+          </div>
+          <div className="act"><button type="button" className="danger" aria-label={`Remove review for ${review.ref}`} title="Remove review" onClick={() => onDelete(review)}><Icon name="trash" /></button></div>
+        </li>)}
+      </ul>
+    </div>
+  )
+}
+
+export function Admin({ visible, bookings, onSeed, onClear, onView, onCancel, onDelete, reviews, onDeleteReview }) {
   const active = bookings.filter(booking => booking.status === 'Confirmed')
   return (
     <section id="view-admin" className={visible ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-admin">
@@ -214,6 +238,7 @@ export function Admin({ visible, bookings, onSeed, onClear, onView, onCancel, on
         <Occupancy bookings={bookings} active={active} />
       </div>
       <ReservationTable bookings={bookings} onView={onView} onCancel={onCancel} onDelete={onDelete} />
+      <GuestReviews reviews={reviews} onDelete={onDeleteReview} />
     </section>
   )
 }

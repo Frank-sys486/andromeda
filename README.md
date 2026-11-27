@@ -8,6 +8,12 @@ The landing page, voyages, onboard content, and 3D tour are public. Booking acti
 
 Signed-in customers enter **Browse voyages** without the marketing page. Sailing choices show departure and return dates; cabins appear after choosing a date. Customers can edit voyage and guest details from review, view read-only booking records, and open the separate **Yacht tour**. Mobile checkout keeps the total and next action visible.
 
+The yacht tour includes interior walkthroughs of the four cabin classes, pool deck, dining room, bridge, sky lounge, and spa. The rooms are illustrative layouts modelled in code.
+
+Guest reviews appear on the public page and under **My Bookings**. The six starter reviews are labelled **Sample**. Signed-in guests can post one review per confirmed booking; administrators can remove guest reviews from the dashboard. Reviews are stored in this browser.
+
+A guest assistant in the bottom-right corner answers questions about voyages, cabins, prices, and a signed-in guest's own bookings. It calls Claude (`claude-haiku-5-5`) through the serverless function in `api/chat.js`, which builds its facts from `src/domain.js`.
+
 ## Run locally
 
 Use Node.js 22.12+ or 24.
@@ -17,13 +23,15 @@ npm ci
 npm run dev
 ```
 
-To verify the production build, run `npm run build` followed by `npm run preview`.
+For the assistant, copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. `npm run dev` serves `api/chat.js` itself, so `vercel dev` isn't needed. Without a key the rest of the site works and the assistant reports that it isn't set up.
+
+Run `npm run lint` and `npm test` to check the source. To verify the production build, run `npm run build` followed by `npm run preview` (the preview server doesn't serve the assistant).
 
 ## Deploy to Vercel
 
 Import the repository, leave the Root Directory set to the repository root, and deploy with the Vite preset. Vercel runs `npm run build` and serves `dist/`. The homepage is at `/`, and `/index-2.html` redirects there.
 
-The app needs no environment variables. Photos are served by Wikimedia Commons. Bodoni Moda and Manrope are self-hosted in `public/fonts/`, with their licenses and source list. The 3D tour loads Three.js on demand and requires WebGL.
+Set `ANTHROPIC_API_KEY` under Project Settings → Environment Variables for the assistant; the key stays on the server. The endpoint has only a light per-instance rate limit, so set a spend limit on the key before sharing the site. Photos are served by Wikimedia Commons. Bodoni Moda and Manrope are self-hosted in `public/fonts/`, with their licenses and source list. The 3D tour loads Three.js on demand and requires WebGL.
 
 ## Design and browser review
 
@@ -37,6 +45,9 @@ The detailed visual system is in [DESIGN.md](DESIGN.md). The redesign keeps the 
 6. Try advancing without a voyage, sailing, cabin, or required guest details. Each error should appear near its control and move focus there. Complete the details, apply a voucher, then use **Edit voyage** and **Edit guest** from review. Verify the total updates and saved inputs remain.
 7. At 390px and 320px, check that navigation and the fixed checkout bar fit, all fields can scroll above the bar, and its total includes the port fees. Use keyboard arrows on the sailing radios. With Reduce Motion enabled, booking navigation should avoid smooth scrolling.
 8. Complete a sample booking. Check the receipt, print preview, and refresh persistence. **My Bookings** should provide view-only receipt access; **Browse voyages** should return to selection and start fresh after completion. Open **Yacht tour** and check the model's controls.
-9. Sign out and confirm the public page returns. Sign in as `admin` / `admin` and check that dashboard management remains available. Do not cancel or delete existing records unless intended.
+9. In the tour, scroll to **Step inside**. Switch between all nine areas, drag to look around, and walk using the floor markers and the buttons under the viewer. Focus the canvas and try the arrow keys and number keys. Test fullscreen, and at 390px check that the area list scrolls sideways.
+10. As a guest with a confirmed booking, open **My Bookings**, post a review, and confirm it appears there and (after signing out) in **Guest reviews** on the public page. As admin, remove it from the dashboard.
+11. Open the assistant, ask a suggested question, and watch the reply stream in. Ask about your booking while signed in as a guest. At 390px the assistant should fill the screen and close with the X; during booking it should sit above the checkout bar.
+12. Sign out and confirm the public page returns. Sign in as `admin` / `admin` and check that dashboard management remains available. Do not cancel or delete existing records unless intended.
 
-Validation for this redesign is source linting only; browser appearance and interactions need the manual review above. Bookings remain local to this browser. A real booking service and payments are separate work.
+Validation is source linting and unit tests only; browser appearance and interactions need the manual review above. Bookings remain local to this browser. A real booking service and payments are separate work.

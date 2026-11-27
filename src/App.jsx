@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import Booking, { BookingBanner } from './Booking.jsx'
+import Chat from './Chat.jsx'
 import { addSampleBookings, bookedBy, calculate, createBookingRecord, fmt, fmtDate, freshState, getCabin, getRoute, isAuthorized, passengerNameError, plural, remaining, STORAGE_KEY } from './domain.js'
 import { Footer, Home, YachtTour } from './Home.jsx'
 import Receipt from './Receipt.jsx'
 import { Admin, MyBookings } from './Reservations.jsx'
+import { createReview, readReviews, REVIEWS_KEY } from './reviews.js'
 import SignIn from './SignIn.jsx'
 import { Dialog, Icon, ToastStack } from './ui.jsx'
 import { useSiteEffects } from './useSiteEffects.js'
@@ -14,6 +16,7 @@ const NAVIGATION = [
   ['destinations', 'Destinations'],
   ['onboard', 'Onboard'],
   ['yacht3d', '3D Tour'],
+  ['reviews', 'Reviews'],
   ['booking', 'Reservations'],
 ]
 const RECEIPT_STEPS = ['Checking details', 'Applying discounts', 'Reserving cabin', 'Preparing receipt']
@@ -99,6 +102,7 @@ export default function App() {
   const [authTarget, setAuthTarget] = useState(null)
   const [bookings, setBookings] = useState(readBookings)
   const latestBookings = useRef(bookings)
+  const [reviews, setReviews] = useState(() => readReviews())
   const [draft, setDraft] = useState(freshState)
   const [wizardKey, setWizardKey] = useState(0)
   const [receipt, setReceipt] = useState(null)
@@ -137,6 +141,7 @@ export default function App() {
 
   useEffect(() => {
     function syncBookings(event) {
+      if (event.key === REVIEWS_KEY) setReviews(readReviews(event.newValue))
       if (event.key !== STORAGE_KEY) return
       const next = readBookings(event.newValue)
       latestBookings.current = next
@@ -161,6 +166,31 @@ export default function App() {
     } catch {
       notify('warning', 'Couldn’t save to this browser', 'Changes will be lost when the page is refreshed.')
     }
+  }
+
+  function saveReviews(next) {
+    setReviews(next)
+    try {
+      localStorage.setItem(REVIEWS_KEY, JSON.stringify(next))
+    } catch {
+      notify('warning', 'Couldn’t save to this browser', 'Changes will be lost when the page is refreshed.')
+    }
+  }
+
+  function postReview(booking, draftReview) {
+    saveReviews([createReview(booking, draftReview), ...reviews.filter(review => review.ref !== booking.ref)])
+    notify('success', 'Review posted')
+  }
+
+  function deleteReview(review) {
+    setDialog({
+      title: 'Remove this review?', icon: 'trash', variant: 'danger', confirmText: 'Remove review', cancelText: 'Keep it',
+      content: <p>The review by <strong>{review.name}</strong> for booking <strong className="code">{review.ref}</strong> will be removed. This can’t be undone.</p>,
+      onConfirm: () => {
+        saveReviews(reviews.filter(item => item.id !== review.id))
+        notify('success', 'Review removed')
+      },
+    })
   }
 
   function saveSession(next) {
@@ -362,7 +392,7 @@ export default function App() {
       <div className={`${authorized || view !== 'book' ? 'in-app-view' : ''} ${admin ? 'is-admin' : ''}`} inert={!!authTarget || !!dialog || loaderStep !== null}>
         <Header session={session} view={view} scrolled={scrolled} activeSection={activeSection} bookingCount={bookingCount}
           onNavigate={requestAccess} onSection={goToSection} onSignIn={() => setAuthTarget({ trigger: document.activeElement })} onSignOut={signOut} />
-        {!authorized && <Home visible={view === 'book'} goToSection={goToSection} onChooseRoute={id => selectRoute(id, true)} />}
+        {!authorized && <Home visible={view === 'book'} goToSection={goToSection} onChooseRoute={id => selectRoute(id, true)} reviews={reviews} />}
         <main>
           <section id="view-book" className={view === 'book' ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-book">
             {authorized ? <div id="booking" className="booking-workspace"><Booking key={wizardKey} draft={draft} setDraft={setDraft} bookings={bookings} notify={notify}
@@ -378,15 +408,16 @@ export default function App() {
                 </div>
               </>}
           </section>
-          {authorized && !admin && <MyBookings visible={view === 'bookings'} bookings={guestBookings} onStart={() => requestAccess('book', 'booking')} onView={viewBooking} />}
+          {authorized && !admin && <MyBookings visible={view === 'bookings'} bookings={guestBookings} onStart={() => requestAccess('book', 'booking')} onView={viewBooking} reviews={reviews} onReview={postReview} />}
           {authorized && <section id="view-tour" className={view === 'tour' ? 'customer-tour' : 'hidden'} role="tabpanel" aria-labelledby="tab-tour">
             <YachtTour goToSection={goToSection} />
           </section>}
-          {admin && <Admin visible={view === 'admin'} bookings={bookings} onSeed={seed} onClear={clearAll} onView={viewBooking} onCancel={cancelBooking} onDelete={deleteBooking} />}
+          {admin && <Admin visible={view === 'admin'} bookings={bookings} onSeed={seed} onClear={clearAll} onView={viewBooking} onCancel={cancelBooking} onDelete={deleteBooking} reviews={reviews} onDeleteReview={deleteReview} />}
         </main>
         <Footer />
       </div>
       {authTarget && <SignIn onSignIn={signIn} onCancel={() => setAuthTarget(null)} returnFocus={authTarget.trigger} adminAttempts={adminAttempts} />}
+      {!authTarget && <Chat session={session} bookings={guestBookings} />}
       <ToastStack toasts={toasts} onClose={closeToast} />
       {dialog && <Dialog options={dialog} onClose={() => setDialog(null)} />}
       {loaderStep !== null && <ReceiptLoader step={loaderStep} />}

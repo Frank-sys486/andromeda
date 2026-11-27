@@ -1,5 +1,7 @@
 import { CABINS, COMMONS_PAGE, fmt, PHOTOS, ROUTES } from './domain.js'
 import { HERO_BACKGROUND, Icon, Photo } from './ui.jsx'
+import { ReviewList } from './Reviews.jsx'
+import Walkthrough from './Walkthrough.jsx'
 import YachtViewer from './YachtViewer.jsx'
 
 const EXPERIENCES = [
@@ -54,12 +56,13 @@ export function YachtTour({ goToSection }) {
           </div>
           <YachtViewer />
           <div className="vessel-rail"><p>Boutique yacht · 96 guests</p><a href="#booking" onClick={goToSection} className="text-link">Book a cabin <Icon name="arrow-right" /></a></div>
+          <Walkthrough />
         </div>
       </section>
   )
 }
 
-export function Home({ visible, goToSection, onChooseRoute }) {
+export function Home({ visible, goToSection, onChooseRoute, reviews }) {
   return (
     <div id="view-home" className={visible ? '' : 'hidden'}>
       <section className="hero-full" id="home" aria-label="Welcome">
@@ -67,8 +70,8 @@ export function Home({ visible, goToSection, onChooseRoute }) {
           <h2>Sail the<br />Philippine seas.</h2>
           <p>Palawan, the Visayas, and Boracay aboard the Andromeda.</p>
           <div className="hero-cta">
-            <a href="#booking" onClick={goToSection} className="btn">Book a voyage <svg className="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-            <a href="#yacht3d" onClick={goToSection} className="text-link"><svg className="icon" aria-hidden="true"><use href="#i-box"/></svg> 3D tour</a>
+            <a href="#booking" onClick={goToSection} className="btn">Book a voyage <Icon name="arrow-right" /></a>
+            <a href="#yacht3d" onClick={goToSection} className="text-link"><Icon name="box" /> 3D tour</a>
           </div>
         </div>
         <div className="hero-visual">
@@ -89,19 +92,21 @@ export function Home({ visible, goToSection, onChooseRoute }) {
         <div className="onboard">
           <div className="onboard-media reveal from-left">
             <Photo id="yachtImg" file={PHOTOS.yacht} width={1200} alt="Andromeda Royalty Cruise luxury yacht" />
-            <div className="media-tag"><strong>The Andromeda</strong>96 guests</div>
+            <div className="media-tag"><strong>The Andromeda</strong></div>
           </div>
           <div className="onboard-text reveal from-right">
             <h2>Life onboard</h2>
-            <p>Full board and evening entertainment on every voyage.</p>
-            <ul className="features">
-              <li><strong>Butler-style service</strong></li>
-              <li><strong>Island-hopping itineraries</strong></li>
-              <li><strong>Sun deck &amp; infinity pool</strong></li>
-            </ul>
+            <p>Full board, butler-style service, and evening entertainment on every voyage.</p>
           </div>
         </div>
         <Experiences />
+      </section>
+
+      <section className="section" id="reviews">
+        <div className="section-head reveal">
+          <h2>Guest reviews</h2>
+        </div>
+        <ReviewList reviews={reviews} />
       </section>
 
     </div>
