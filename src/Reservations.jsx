@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { inRange, resolveRange, toCsv, today, trend } from './admin.js'
+import { ActivityLog, Alerts, DateRange, Manifest, ReviewModeration, Settings, TrendChart } from './AdminTools.jsx'
 import { bookedBy, CABINS, fmt, fmtDate, getRoute, plural, remaining, ROUTES, toDate } from './domain.js'
-import { ReviewForm, ReviewList, Stars } from './Reviews.jsx'
+import { ReviewForm, ReviewList } from './Reviews.jsx'
 import { Empty, Highlight, Icon, Search } from './ui.jsx'
 
 function BookingStatus({ booking }) {
@@ -51,7 +53,13 @@ export function MyBookings({ visible, bookings, onStart, onView, reviews, onRevi
       </div>
       <div className="reviews-block">
         <h2>Reviews</h2>
-        <div className="card"><h3><Icon name="star" /> Write a review</h3><ReviewForm bookings={bookings} reviews={reviews} onSubmit={onReview} /></div>
+        <div className="card">
+          <h3><Icon name="star" /> Write a review</h3>
+          <ReviewForm bookings={bookings} reviews={reviews} onSubmit={onReview} />
+          {reviews.filter(review => review.status === 'pending').map(review => (
+            <p key={review.id} className="review-pending"><span className="pill pending">Awaiting approval</span> {review.text}</p>
+          ))}
+        </div>
         <ReviewList reviews={reviews} />
       </div>
     </section>
@@ -143,7 +151,15 @@ function Occupancy({ bookings, active }) {
   )
 }
 
-function ReservationTable({ bookings, onView, onCancel, onDelete }) {
+function download(name, text) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob(['\ufeff', text], { type: 'text/csv;charset=utf-8' }))
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+
+function ReservationTable({ bookings, onView, onCancel, onDelete, onEdit, onExport }) {
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [route, setRoute] = useState('')
@@ -165,6 +181,10 @@ function ReservationTable({ bookings, onView, onCancel, onDelete }) {
           <option value="">All routes</option>
           {ROUTES.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
+        <button type="button" className="btn btn-ghost" disabled={!matches.length} onClick={() => {
+          download(`andromeda-reservations-${today()}.csv`, toCsv(matches))
+          onExport(matches.length)
+        }}><Icon name="download" /> Export CSV</button>
       </div>
       <p className="search-meta" id="adminMeta" aria-live="polite">Showing {matches.length} of {plural(bookings.length, 'reservation')}</p>
       <div className="table-wrap">
@@ -186,6 +206,7 @@ function ReservationTable({ bookings, onView, onCancel, onDelete }) {
                 <td><BookingStatus booking={booking} /></td>
                 <td><div className="act">
                   <button type="button" data-admin="view" data-ref={ref} aria-label={`View ${ref}`} title="View receipt" onClick={() => onView(booking)}><Icon name="eye" /></button>
+                  <button type="button" data-admin="edit" data-ref={ref} aria-label={`Edit ${ref}`} title="Edit booking" disabled={cancelled} onClick={() => onEdit(booking)}><Icon name="pencil" /></button>
                   <button type="button" data-admin="cancel" data-ref={ref} aria-label={`Cancel ${ref}`} title="Cancel booking" disabled={cancelled} onClick={() => onCancel(booking)}><Icon name="x-circle" /></button>
                   <button type="button" className="danger" data-admin="delete" data-ref={ref} aria-label={`Delete ${ref}`} title="Delete record" onClick={() => onDelete(booking)}><Icon name="trash" /></button>
                 </div></td>
@@ -203,42 +224,60 @@ function ReservationTable({ bookings, onView, onCancel, onDelete }) {
   )
 }
 
-function GuestReviews({ reviews, onDelete }) {
-  return (
-    <div className="card">
-      <h3><Icon name="star" /> Guest reviews</h3>
-      {!reviews.length && <p className="muted small">No guest reviews yet. Sample reviews on the public page aren’t listed here.</p>}
-      <ul className="admin-reviews">
-        {reviews.map(review => <li key={review.id}>
-          <div>
-            <Stars rating={review.rating} /> <strong>{review.name}</strong> <span className="code">{review.ref}</span>
-            <p>{review.text}</p>
-          </div>
-          <div className="act"><button type="button" className="danger" aria-label={`Remove review for ${review.ref}`} title="Remove review" onClick={() => onDelete(review)}><Icon name="trash" /></button></div>
-        </li>)}
-      </ul>
-    </div>
-  )
-}
+const TABS = [['overview', 'Overview'], ['reservations', 'Reservations'], ['sailings', 'Sailings'], ['reviews', 'Reviews'], ['settings', 'Settings'], ['activity', 'Activity']]
 
-export function Admin({ visible, bookings, onSeed, onClear, onView, onCancel, onDelete, reviews, onDeleteReview }) {
-  const active = bookings.filter(booking => booking.status === 'Confirmed')
+export function Admin({ visible, bookings, reviews, catalog, activity, actions }) {
+  const [tab, setTab] = useState('overview')
+  const [range, setRange] = useState({ preset: '30' })
+  const resolved = resolveRange(range, bookings)
+  const ranged = bookings.filter(booking => inRange(booking, resolved))
+  const active = ranged.filter(booking => booking.status === 'Confirmed')
+  const pending = reviews.filter(review => review.status === 'pending').length
+
+  function keyDown(event) {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    if (!step) return
+    event.preventDefault()
+    const index = (TABS.findIndex(([id]) => id === tab) + step + TABS.length) % TABS.length
+    setTab(TABS[index][0])
+    document.getElementById(`admin-tab-${TABS[index][0]}`).focus()
+  }
+
   return (
     <section id="view-admin" className={visible ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-admin">
       <div className="bookings-head">
         <div><h2>Dashboard</h2><p className="muted">Saved on this device.</p></div>
         <div className="head-actions">
-          <button type="button" className="btn btn-ghost" id="seedBtn" onClick={onSeed}><Icon name="database" /> Load sample bookings</button>
-          <button type="button" className="btn btn-ghost" id="clearAllBtn" disabled={!bookings.length} onClick={onClear}><Icon name="trash" /> Clear bookings</button>
+          <button type="button" className="btn btn-ghost" id="seedBtn" onClick={actions.onSeed}><Icon name="database" /> Load sample bookings</button>
+          <button type="button" className="btn btn-ghost" id="clearAllBtn" disabled={!bookings.length} onClick={actions.onClear}><Icon name="trash" /> Clear bookings</button>
         </div>
       </div>
-      <Metrics bookings={bookings} active={active} />
-      <div className="admin-grid">
-        <RevenueByRoute active={active} />
-        <Occupancy bookings={bookings} active={active} />
+      <div className="admin-tabs" role="tablist" aria-label="Dashboard sections" onKeyDown={keyDown}>
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" id={`admin-tab-${id}`} aria-selected={tab === id} aria-controls="admin-panel" tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}>
+            {label}{id === 'reviews' && pending > 0 && <span className="badge">{pending}</span>}
+          </button>
+        ))}
       </div>
-      <ReservationTable bookings={bookings} onView={onView} onCancel={onCancel} onDelete={onDelete} />
-      <GuestReviews reviews={reviews} onDelete={onDeleteReview} />
+      <div className="admin-panel" id="admin-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} key={tab}>
+        {tab === 'overview' && <>
+          <DateRange range={range} resolved={resolved} onChange={setRange} />
+          <Metrics bookings={ranged} active={active} />
+          <TrendChart buckets={trend(ranged, resolved)} />
+          <div className="admin-grid">
+            <RevenueByRoute active={active} />
+            <Alerts bookings={bookings} catalog={catalog} />
+          </div>
+        </>}
+        {tab === 'reservations' && <ReservationTable bookings={bookings} onView={actions.onView} onCancel={actions.onCancel} onDelete={actions.onDelete} onEdit={actions.onEdit} onExport={actions.onExport} />}
+        {tab === 'sailings' && <>
+          <Occupancy bookings={bookings} active={bookings.filter(booking => booking.status === 'Confirmed')} />
+          <Manifest bookings={bookings} catalog={catalog} onPrint={actions.onPrint} />
+        </>}
+        {tab === 'reviews' && <ReviewModeration reviews={reviews} actions={actions} />}
+        {tab === 'settings' && <Settings catalog={catalog} bookings={bookings} actions={actions} />}
+        {tab === 'activity' && <ActivityLog activity={activity} />}
+      </div>
     </section>
   )
 }

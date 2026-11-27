@@ -14,6 +14,17 @@ Guest reviews appear on the public page and under **My Bookings**. The six start
 
 A guest assistant in the bottom-right corner answers questions about voyages, cabins, prices, and a signed-in guest's own bookings. It calls Claude (`claude-haiku-5-5`) through the serverless function in `api/chat.js`, which builds its facts from `src/domain.js`.
 
+The admin dashboard has six tabs:
+
+- **Overview**: totals, a revenue trend and revenue by route for a chosen range of booking dates, plus alerts for upcoming sailings that are at least 80% full, or under 20% full within 30 days of departure.
+- **Reservations**: search and filter, edit a booking's date, cabin or guest count (the total is recalculated and its add-ons, PWD discount and voucher are kept), and export the filtered rows to CSV.
+- **Sailings**: cabin occupancy and a printable guest manifest per sailing.
+- **Reviews**: new guest reviews stay hidden until approved; the admin can reply publicly or remove them.
+- **Settings**: add, disable or re-enable voucher codes; add sailing dates or close them to new bookings. Existing bookings on a closed date stay valid.
+- **Activity**: a log of bookings, edits, cancellations, deletions, review moderation and settings changes, with who did it.
+
+All of this is stored in the browser, like bookings. The assistant is sent the browser's open sailing dates and active vouchers with each question.
+
 ## Run locally
 
 Use Node.js 22.12+ or 24.
@@ -33,6 +44,14 @@ Import the repository, leave the Root Directory set to the repository root, and 
 
 Set `ANTHROPIC_API_KEY` under Project Settings → Environment Variables for the assistant; the key stays on the server. The endpoint has only a light per-instance rate limit, so set a spend limit on the key before sharing the site. Photos are served by Wikimedia Commons. Bodoni Moda and Manrope are self-hosted in `public/fonts/`, with their licenses and source list. The 3D tour loads Three.js on demand and requires WebGL.
 
+## Deploy to GitHub Pages
+
+GitHub Pages only serves static files, so everything works there except the assistant, which needs the Vercel function. Build with the repository name as the base path and publish `dist/` to the `gh-pages` branch:
+
+```sh
+VITE_BASE=/andromeda/ npm run build
+```
+
 ## Design and browser review
 
 The detailed visual system is in [DESIGN.md](DESIGN.md). The redesign keeps the route data, cabin prices, local reservation behavior, and interactive yacht model.
@@ -48,6 +67,7 @@ The detailed visual system is in [DESIGN.md](DESIGN.md). The redesign keeps the 
 9. In the tour, scroll to **Step inside**. Switch between all nine areas, drag to look around, and walk using the floor markers and the buttons under the viewer. Focus the canvas and try the arrow keys and number keys. Test fullscreen, and at 390px check that the area list scrolls sideways.
 10. As a guest with a confirmed booking, open **My Bookings**, post a review, and confirm it appears there and (after signing out) in **Guest reviews** on the public page. As admin, remove it from the dashboard.
 11. Open the assistant, ask a suggested question, and watch the reply stream in. Ask about your booking while signed in as a guest. At 390px the assistant should fill the screen and close with the X; during booking it should sit above the checkout bar.
-12. Sign out and confirm the public page returns. Sign in as `admin` / `admin` and check that dashboard management remains available. Do not cancel or delete existing records unless intended.
+12. As admin, load sample bookings and visit each dashboard tab. On **Overview**, switch the date range and hover the trend bars. On **Reservations**, edit a booking (try a sold-out cabin to see the error), then export CSV and open the file. On **Sailings**, print a manifest. On **Settings**, add a voucher and close a sailing date, then check the booking form as a guest: the closed date is gone and the new code applies. On **Reviews**, approve a pending review and reply, then confirm both appear on the public page. **Activity** should list each of these actions.
+13. Sign out and confirm the public page returns. Sign in as `admin` / `admin` and check that dashboard management remains available. Do not cancel or delete existing records unless intended.
 
 Validation is source linting and unit tests only; browser appearance and interactions need the manual review above. Bookings remain local to this browser. A real booking service and payments are separate work.

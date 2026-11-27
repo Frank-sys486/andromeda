@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { activeVouchers, openSailings } from './catalog.js'
+import { ROUTES } from './domain.js'
 import { Icon } from './ui.jsx'
 
 const SUGGESTIONS = ['Which voyage is the shortest?', 'Compare the cabins', 'What discounts can I use?']
 const ERRORS = {
   not_configured: 'The assistant isn’t set up yet. Add ANTHROPIC_API_KEY to the server environment.',
   rate_limited: 'Too many messages just now. Try again in a few minutes.',
+  static: 'The assistant needs the server function and isn’t available on this static copy of the site.',
 }
 const FALLBACK_ERROR = 'The assistant couldn’t reply. Check your connection and try again.'
 
@@ -15,7 +18,15 @@ function summarize(booking) {
   }
 }
 
-export default function Chat({ session, bookings }) {
+// The assistant's sailing dates and vouchers follow what the booking form shows in this browser.
+function offers(catalog) {
+  return {
+    sailings: Object.fromEntries(ROUTES.map(route => [route.id, openSailings(route, catalog)])),
+    vouchers: Object.entries(activeVouchers(catalog)).map(([code, voucher]) => ({ code, type: voucher.type, value: voucher.value })),
+  }
+}
+
+export default function Chat({ session, bookings, catalog }) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
@@ -56,12 +67,13 @@ export default function Chat({ session, bookings }) {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history, bookings: guest ? bookings.map(summarize) : [] }),
+        body: JSON.stringify({ messages: history, bookings: guest ? bookings.map(summarize) : [], catalog: offers(catalog) }),
         signal: request.current.signal,
       })
       if (!response.ok) {
         const detail = await response.json().catch(() => ({}))
-        throw new Error(ERRORS[detail.error] || FALLBACK_ERROR)
+        // Static hosts such as GitHub Pages have no /api/chat function.
+        throw new Error(ERRORS[detail.error] || ([404, 405].includes(response.status) ? ERRORS.static : FALLBACK_ERROR))
       }
       const reader = response.body.getReader()
       const decoder = new TextDecoder()

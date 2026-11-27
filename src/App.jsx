@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
+import { ACTIVITY_KEY, ACTIVITY_LIMIT, applyEdit, editError, readActivity, today } from './admin.js'
+import { EditBookingForm } from './AdminTools.jsx'
 import Booking, { BookingBanner } from './Booking.jsx'
+import { allSailings, CATALOG_KEY, openSailings, readCatalog, sailingError, voucherError, voucherLabel, withSailing, withVoucher } from './catalog.js'
 import Chat from './Chat.jsx'
 import { addSampleBookings, bookedBy, calculate, createBookingRecord, fmt, fmtDate, freshState, getCabin, getRoute, isAuthorized, passengerNameError, plural, remaining, STORAGE_KEY } from './domain.js'
 import { Footer, Home, YachtTour } from './Home.jsx'
@@ -103,10 +106,13 @@ export default function App() {
   const [bookings, setBookings] = useState(readBookings)
   const latestBookings = useRef(bookings)
   const [reviews, setReviews] = useState(() => readReviews())
+  const [catalog, setCatalog] = useState(() => readCatalog())
+  const [activity, setActivity] = useState(() => readActivity())
+  const latestActivity = useRef(activity)
   const [draft, setDraft] = useState(freshState)
   const [wizardKey, setWizardKey] = useState(0)
   const [receipt, setReceipt] = useState(null)
-  const [printBooking, setPrintBooking] = useState(null)
+  const [printNode, setPrintNode] = useState(null)
   const [view, setView] = useState(() => session?.role === 'admin' ? 'admin' : 'book')
   const [scroll, setScroll] = useState(null)
   const [activeSection, setActiveSection] = useState('')
@@ -142,6 +148,11 @@ export default function App() {
   useEffect(() => {
     function syncBookings(event) {
       if (event.key === REVIEWS_KEY) setReviews(readReviews(event.newValue))
+      if (event.key === CATALOG_KEY) setCatalog(readCatalog(event.newValue))
+      if (event.key === ACTIVITY_KEY) {
+        latestActivity.current = readActivity(event.newValue)
+        setActivity(latestActivity.current)
+      }
       if (event.key !== STORAGE_KEY) return
       const next = readBookings(event.newValue)
       latestBookings.current = next
@@ -168,18 +179,50 @@ export default function App() {
     }
   }
 
-  function saveReviews(next) {
-    setReviews(next)
+  function persist(key, value) {
     try {
-      localStorage.setItem(REVIEWS_KEY, JSON.stringify(next))
+      localStorage.setItem(key, JSON.stringify(value))
     } catch {
       notify('warning', 'Couldn’t save to this browser', 'Changes will be lost when the page is refreshed.')
     }
   }
 
+  function log(action, detail) {
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: new Date().toISOString(),
+      actor: `${session.name} (${admin ? 'Admin' : 'Guest'})`, action, detail,
+    }
+    latestActivity.current = [entry, ...latestActivity.current].slice(0, ACTIVITY_LIMIT)
+    setActivity(latestActivity.current)
+    persist(ACTIVITY_KEY, latestActivity.current)
+  }
+
+  function saveReviews(next) {
+    setReviews(next)
+    persist(REVIEWS_KEY, next)
+  }
+
+  function saveCatalog(next) {
+    setCatalog(next)
+    persist(CATALOG_KEY, next)
+  }
+
   function postReview(booking, draftReview) {
     saveReviews([createReview(booking, draftReview), ...reviews.filter(review => review.ref !== booking.ref)])
-    notify('success', 'Review posted')
+    log('Review submitted', `${booking.ref} · ${draftReview.rating} stars`)
+    notify('success', 'Review submitted', 'It will appear once the cruise line approves it.', 4500)
+  }
+
+  function approveReview(review) {
+    saveReviews(reviews.map(item => item.id === review.id ? { ...item, status: 'approved' } : item))
+    log('Review approved', `${review.ref} · ${review.name}`)
+    notify('success', 'Review published')
+  }
+
+  function replyReview(review, text) {
+    saveReviews(reviews.map(item => item.id === review.id ? { ...item, reply: text ? { text, at: new Date().toISOString() } : undefined } : item))
+    log(text ? 'Review reply saved' : 'Review reply removed', `${review.ref} · ${review.name}`)
+    notify('success', text ? 'Reply saved' : 'Reply removed')
   }
 
   function deleteReview(review) {
@@ -188,7 +231,73 @@ export default function App() {
       content: <p>The review by <strong>{review.name}</strong> for booking <strong className="code">{review.ref}</strong> will be removed. This can’t be undone.</p>,
       onConfirm: () => {
         saveReviews(reviews.filter(item => item.id !== review.id))
+        log('Review removed', `${review.ref} · ${review.name}`)
         notify('success', 'Review removed')
+      },
+    })
+  }
+
+  function addVoucher(code, type, amount) {
+    const problem = voucherError(code, type, amount, catalog)
+    if (problem) return problem
+    const voucher = { type, value: type === 'percent' ? amount / 100 : amount, active: true }
+    saveCatalog(withVoucher(catalog, code, voucher))
+    log('Voucher added', `${code} · ${voucherLabel(voucher)}`)
+    notify('success', 'Voucher added', `${code}: ${voucherLabel(voucher)}`)
+    return ''
+  }
+
+  function toggleVoucher(code) {
+    const voucher = { ...catalog.vouchers[code], active: !catalog.vouchers[code].active }
+    saveCatalog(withVoucher(catalog, code, voucher))
+    log(voucher.active ? 'Voucher enabled' : 'Voucher disabled', code)
+    notify('info', voucher.active ? 'Voucher enabled' : 'Voucher disabled', code)
+  }
+
+  function addSailing(routeId, date) {
+    const route = getRoute(routeId)
+    const problem = sailingError(route, date, catalog, today())
+    if (problem) return problem
+    saveCatalog(withSailing(catalog, routeId, current => ({ ...current, added: [...current.added, date] })))
+    log('Sailing date added', `${route.name} · ${fmtDate(date)}`)
+    notify('success', 'Sailing date added', `${route.name}, ${fmtDate(date)}`)
+    return ''
+  }
+
+  function toggleSailing(routeId, date) {
+    const route = getRoute(routeId)
+    const closing = openSailings(route, catalog).includes(date)
+    saveCatalog(withSailing(catalog, routeId, current => ({
+      ...current, closed: closing ? [...current.closed, date] : current.closed.filter(day => day !== date),
+    })))
+    log(closing ? 'Sailing closed' : 'Sailing reopened', `${route.name} · ${fmtDate(date)}`)
+    notify('info', closing ? 'Sailing closed to new bookings' : 'Sailing reopened', `${route.name}, ${fmtDate(date)}`)
+  }
+
+  function editBooking(booking) {
+    const form = { current: null }
+    setDialog({
+      title: `Edit ${booking.ref}`, icon: 'pencil', keepOpen: true, confirmText: 'Save changes', cancelText: 'Discard',
+      content: <EditBookingForm booking={booking} bookings={latestBookings.current} catalog={catalog} onChange={value => { form.current = value }} />,
+      onConfirm: () => {
+        const { values } = form.current
+        const dates = [...allSailings(getRoute(booking.routeId), catalog)]
+        const problem = editError(booking, values, latestBookings.current, dates)
+        if (problem) {
+          notify('error', 'Can’t save these changes', problem)
+          return
+        }
+        const next = applyEdit(booking, values, catalog.vouchers)
+        const changes = [
+          values.date !== booking.date && `date ${fmtDate(booking.date)} → ${fmtDate(values.date)}`,
+          values.cabinId !== booking.cabinId && `cabin ${booking.cabinName} → ${next.cabinName}`,
+          values.pax !== booking.pax && `guests ${booking.pax} → ${values.pax}`,
+        ].filter(Boolean)
+        setDialog(null)
+        if (!changes.length) return
+        saveBookings(latestBookings.current.map(item => item.ref === booking.ref ? next : item))
+        log('Booking edited', `${booking.ref} · ${changes.join(', ')} · total ${fmt(booking.breakdown.total)} → ${fmt(next.breakdown.total)}`)
+        notify('success', 'Booking updated', `${booking.ref} now totals ${fmt(next.breakdown.total)}.`)
       },
     })
   }
@@ -298,10 +407,11 @@ export default function App() {
       setLoaderStep(null)
       if (unavailable()) return
       const existing = latestBookings.current
-      const booking = createBookingRecord(draftAtConfirmation, session.role, existing)
+      const booking = createBookingRecord(draftAtConfirmation, session.role, existing, catalog.vouchers)
       saveBookings([booking, ...existing])
       setReceipt(booking)
       setDraft(current => ({ ...current, step: 4 }))
+      log('Booking created', `${booking.ref} · ${booking.routeName} · ${fmtDate(booking.date)}`)
       notify('success', 'Booking confirmed', `Reference ${booking.ref}`, 4500)
     }, RECEIPT_STEPS.length * 620 + 500))
   }
@@ -317,16 +427,18 @@ export default function App() {
       title: 'Confirm reservation?', icon: 'ship', confirmText: 'Confirm booking', cancelText: 'Review',
       content: <>
         <p>You’re booking <strong>{route.name}</strong> for <strong>{plural(draft.pax, 'guest')}</strong> in a <strong>{cabin.name}</strong> cabin, sailing on <strong>{fmtDate(draft.date)}</strong>.</p>
-        <div className="modal-total"><span>Total amount</span><strong>{fmt(calculate(draft).total)}</strong></div>
+        <div className="modal-total"><span>Total amount</span><strong>{fmt(calculate(draft, catalog.vouchers).total)}</strong></div>
       </>,
       onConfirm: () => book(draft),
     })
   }
 
-  function print(booking) {
-    flushSync(() => setPrintBooking(booking))
+  function printSheet(node) {
+    flushSync(() => setPrintNode(node))
     window.print()
   }
+
+  const print = booking => printSheet(<Receipt booking={booking} />)
 
   function viewBooking(booking) {
     setDialog({
@@ -346,6 +458,7 @@ export default function App() {
         const cancelledAt = new Date().toISOString()
         saveBookings(latestBookings.current.map(item => item.ref === booking.ref && item.status === 'Confirmed' ?
           { ...item, status: 'Cancelled', cancelledAt } : item))
+        log('Booking cancelled', `${booking.ref} · ${booking.guest.name}`)
         notify('warning', 'Booking cancelled', `${booking.ref} was cancelled and its cabin slots were released.`)
       },
     })
@@ -360,6 +473,7 @@ export default function App() {
       </>,
       onConfirm: () => {
         saveBookings(latestBookings.current.filter(item => item.ref !== booking.ref))
+        log('Booking deleted', `${booking.ref} · ${booking.guest.name}`)
         notify('success', 'Record deleted', `${booking.ref} was removed.`)
       },
     })
@@ -372,6 +486,7 @@ export default function App() {
       onConfirm: () => {
         const count = latestBookings.current.length
         saveBookings([])
+        log('All bookings cleared', plural(count, 'booking'))
         notify('success', 'All bookings cleared', `${plural(count, 'booking')} removed.`)
       },
     })
@@ -381,6 +496,7 @@ export default function App() {
     const { bookings: next, added } = addSampleBookings(latestBookings.current)
     if (added) {
       saveBookings(next)
+      log('Sample bookings loaded', plural(added, 'reservation'))
       notify('success', 'Sample bookings loaded', `${plural(added, 'reservation')} added for the demo.`)
     } else {
       notify('warning', 'No room for samples', 'Those sailings are already full. Clear bookings first.')
@@ -395,7 +511,7 @@ export default function App() {
         {!authorized && <Home visible={view === 'book'} goToSection={goToSection} onChooseRoute={id => selectRoute(id, true)} reviews={reviews} />}
         <main>
           <section id="view-book" className={view === 'book' ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-book">
-            {authorized ? <div id="booking" className="booking-workspace"><Booking key={wizardKey} draft={draft} setDraft={setDraft} bookings={bookings} notify={notify}
+            {authorized ? <div id="booking" className="booking-workspace"><Booking key={wizardKey} catalog={catalog} draft={draft} setDraft={setDraft} bookings={bookings} notify={notify}
               onSelectRoute={selectRoute} onConfirm={confirmBooking} receipt={receipt} onPrint={print}
               onOpenBookings={() => navigate(admin ? 'admin' : 'bookings')} admin={admin} onReset={() => {
                 resetWizard()
@@ -412,16 +528,21 @@ export default function App() {
           {authorized && <section id="view-tour" className={view === 'tour' ? 'customer-tour' : 'hidden'} role="tabpanel" aria-labelledby="tab-tour">
             <YachtTour goToSection={goToSection} />
           </section>}
-          {admin && <Admin visible={view === 'admin'} bookings={bookings} onSeed={seed} onClear={clearAll} onView={viewBooking} onCancel={cancelBooking} onDelete={deleteBooking} reviews={reviews} onDeleteReview={deleteReview} />}
+          {admin && <Admin visible={view === 'admin'} bookings={bookings} reviews={reviews} catalog={catalog} activity={activity} actions={{
+            onSeed: seed, onClear: clearAll, onView: viewBooking, onCancel: cancelBooking, onDelete: deleteBooking, onEdit: editBooking,
+            onExport: count => log('Reservations exported', `${plural(count, 'row')} to CSV`), onPrint: printSheet,
+            onApproveReview: approveReview, onReplyReview: replyReview, onDeleteReview: deleteReview,
+            onAddVoucher: addVoucher, onToggleVoucher: toggleVoucher, onAddSailing: addSailing, onToggleSailing: toggleSailing,
+          }} />}
         </main>
         <Footer />
       </div>
       {authTarget && <SignIn onSignIn={signIn} onCancel={() => setAuthTarget(null)} returnFocus={authTarget.trigger} adminAttempts={adminAttempts} />}
-      {!authTarget && <Chat session={session} bookings={guestBookings} />}
+      {!authTarget && <Chat session={session} bookings={guestBookings} catalog={catalog} />}
       <ToastStack toasts={toasts} onClose={closeToast} />
       {dialog && <Dialog options={dialog} onClose={() => setDialog(null)} />}
       {loaderStep !== null && <ReceiptLoader step={loaderStep} />}
-      {authorized && printBooking && createPortal(<Receipt booking={printBooking} />, document.getElementById('printRoot'))}
+      {authorized && printNode && createPortal(printNode, document.getElementById('printRoot'))}
     </>
   )
 }

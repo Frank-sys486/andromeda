@@ -16,5 +16,7 @@ function localChatApi(env) {
 }
 
 export default defineConfig(({ mode }) => ({
+  // GitHub Pages serves the site from /<repo>/; Vercel and local dev use the root.
+  base: process.env.VITE_BASE || '/',
   plugins: [react(), localChatApi(loadEnv(mode, process.cwd(), ''))],
 }))

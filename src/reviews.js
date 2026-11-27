@@ -45,6 +45,7 @@ export function createReview(booking, { rating, text }) {
     routeId: booking.routeId,
     rating,
     text: text.trim().replace(/\s+/g, ' '),
+    status: 'pending',
     createdAt: new Date().toISOString(),
   }
 }

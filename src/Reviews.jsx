@@ -20,13 +20,14 @@ function ReviewCard({ review, index }) {
       <div className="review-top"><Stars rating={review.rating} />{review.sample && <span className="review-tag">Sample</span>}</div>
       <p className="review-text">{review.text}</p>
       <footer><strong>{review.name}</strong><span>{getRoute(review.routeId)?.name} · {fmtDate(review.createdAt.slice(0, 10)).replace(/^\w+, /, '')}</span></footer>
+      {review.reply && <p className="review-reply"><strong>Andromeda replied</strong>{review.reply.text}</p>}
     </article>
   )
 }
 
 export function ReviewList({ reviews }) {
   const [expanded, setExpanded] = useState(false)
-  const all = [...reviews, ...SAMPLE_REVIEWS]
+  const all = [...reviews.filter(review => review.status !== 'pending'), ...SAMPLE_REVIEWS]
   const shown = expanded ? all : all.slice(0, PAGE)
   return (
     <>

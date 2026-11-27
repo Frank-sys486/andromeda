@@ -55,6 +55,7 @@ export const VOUCHERS = {
 export const PWD_RATE = 0.20;
 export const PORT_FEE = 750;          // per passenger
 export const MAX_PAX = 6;
+export const SHIP_CAPACITY = CABINS.reduce((total, cabin) => total + cabin.capacity, 0);
 export const STORAGE_KEY = 'andromeda_bookings_v1';
 export const STEP_NAMES = ['Select Cruise','Passenger Details','Discounts & Review','Summary & Receipt'];
 
@@ -81,13 +82,13 @@ export function passengerNameError(name){
   return '';
 }
 
-export function validateBooking(draft, bookings) {
+export function validateBooking(draft, bookings, dates) {
   const errors = {}
   if (draft.step === 1) {
     const route = getRoute(draft.routeId)
     if (!route) errors.routeGrid = 'Choose a voyage.'
     else {
-      if (!route.dates.includes(draft.date)) errors.departDate = 'Choose a listed sailing date.'
+      if (!(dates || route.dates).includes(draft.date)) errors.departDate = 'Choose a listed sailing date.'
       else if (!getCabin(draft.cabinId)) errors.cabinGrid = 'Choose a cabin.'
       else if (draft.date && !remaining(bookings, draft.routeId, draft.date, draft.cabinId)) {
         errors.cabinGrid = 'That cabin class is sold out for this date.'
@@ -114,7 +115,7 @@ export function validateBooking(draft, bookings) {
 }
 
 
-export function calculate(s){
+export function calculate(s, vouchers = VOUCHERS){
   const route = getRoute(s.routeId), cabin = getCabin(s.cabinId);
   const pax = Number(s.pax) || 0;
   const nights = route ? route.nights : 0;
@@ -129,8 +130,8 @@ export function calculate(s){
   const afterPwd = subtotal - pwdDiscount;
 
   let voucherDiscount = 0;
-  if (s.voucher){
-    const v = VOUCHERS[s.voucher];
+  const v = s.voucher && vouchers[s.voucher];
+  if (v){
     voucherDiscount = v.type === 'percent' ? round2(afterPwd * v.value) : Math.min(v.value, afterPwd);
   }
   const portFees = PORT_FEE * pax;
@@ -151,7 +152,7 @@ function makeRef(bookings){
   return ref;
 }
 
-export function createBookingRecord(s, createdBy, bookings){
+export function createBookingRecord(s, createdBy, bookings, vouchers = VOUCHERS){
   const r = getRoute(s.routeId), c = getCabin(s.cabinId);
   return {
     ref:makeRef(bookings),
@@ -166,7 +167,7 @@ export function createBookingRecord(s, createdBy, bookings){
     addons:s.addons.map(id => ({ name:getAddon(id).name, price:getAddon(id).price })),
     pwd:s.pwd, pwdId:s.pwd ? s.pwdId.trim() : '',
     voucher:s.voucher,
-    breakdown:calculate(s)
+    breakdown:calculate(s, vouchers)
   };
 }
 
@@ -207,7 +208,7 @@ export function addSampleBookings(existing){
       pwd:i % 4 === 1, pwdId:i % 4 === 1 ? `DEMO-ID-${sample}` : '', voucher:vouchers[i % vouchers.length]
     };
     const bk = createBookingRecord(s, i % 3 === 0 ? 'admin' : 'guest', bookings);
-    bk.createdAt = new Date(Date.now() - (i + 1) * 3.6e6 * 7).toISOString();
+    bk.createdAt = new Date(Date.now() - (i * 2.9 + 0.4) * 864e5).toISOString();   // spread over four weeks
     if (i === 5 || i === 8){ bk.status = 'Cancelled'; bk.cancelledAt = new Date().toISOString(); }
     bookings.unshift(bk);
     added++;

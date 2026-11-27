@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { ADDONS, CABINS, MAX_PAX, PHOTOS, ROUTES, STEP_NAMES, VOUCHERS, addDays, calculate, fmt, fmtDate, getAddon, getCabin, getRoute, plural, remaining, validateBooking } from './domain.js'
+import { activeVouchers, openSailings, voucherLabel } from './catalog.js'
+import { ADDONS, CABINS, MAX_PAX, PHOTOS, ROUTES, STEP_NAMES, addDays, calculate, fmt, fmtDate, getAddon, getCabin, getRoute, plural, remaining, validateBooking } from './domain.js'
 import { Breakdown, Empty, FieldError, Highlight, Icon, Photo, Search } from './ui.jsx'
 import Receipt from './Receipt.jsx'
 
@@ -76,13 +77,14 @@ function RouteCards({ query, selected, onSelect, onClear, error }) {
   )
 }
 
-function SailingDates({ route, selected, onChange, error }) {
+function SailingDates({ route, dates, selected, onChange, error }) {
   return (
     <fieldset className="sailing-picker">
       <legend>Sailing date</legend>
       <div className="sailing-grid" id="departDate" role="group" aria-label="Sailing dates" tabIndex={-1}
         aria-invalid={error ? true : undefined} aria-describedby="departDate-error">
-        {route.dates.map(day => (
+        {!dates.length && <p className="muted small">No sailings are open for this voyage right now.</p>}
+        {dates.map(day => (
           <label key={day} className="sailing-option">
             <input type="radio" name="sailing-date" value={day} required checked={selected === day} onChange={() => onChange(day)} />
             <span><strong>{fmtDate(day)}</strong><small>Returns {fmtDate(addDays(day, route.nights))}</small></span>
@@ -150,7 +152,7 @@ function FullSummary({ route, cabin, draft, fare }) {
 }
 
 
-export default function Booking({ draft, setDraft, bookings, notify, onSelectRoute, onConfirm, receipt, onPrint, onOpenBookings, onReset, admin }) {
+export default function Booking({ catalog, draft, setDraft, bookings, notify, onSelectRoute, onConfirm, receipt, onPrint, onOpenBookings, onReset, admin }) {
   const [query, setQuery] = useState('')
   const [errors, setErrors] = useState({})
   const [voucherInput, setVoucherInput] = useState('')
@@ -159,7 +161,8 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
   const { step, routeId, cabinId, date, pax, addons, pwd, voucher } = draft
   const route = getRoute(routeId)
   const cabin = getCabin(cabinId)
-  const fare = calculate(draft)
+  const fare = calculate(draft, catalog.vouchers)
+  const dates = route ? openSailings(route, catalog) : []
 
   useEffect(() => {
     if (previousStep.current === step) return
@@ -193,7 +196,7 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
   }
 
   function next() {
-    const nextErrors = validateBooking(draft, bookings)
+    const nextErrors = validateBooking(draft, bookings, dates)
     const items = Object.entries(nextErrors)
     if (items.length) {
       setErrors(nextErrors)
@@ -264,7 +267,7 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
 
   function applyVoucher() {
     const code = voucherInput.trim().toUpperCase()
-    if (!code || !Object.hasOwn(VOUCHERS, code)) {
+    if (!code || !Object.hasOwn(activeVouchers(catalog), code)) {
       setError('voucherInput', code ? 'This code is invalid or expired.' : 'Type a voucher code first.')
       document.getElementById('voucherInput').select()
       notify(code ? 'error' : 'warning', code ? 'Invalid voucher' : 'No code entered',
@@ -274,8 +277,8 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
     update({ voucher: code })
     setVoucherInput('')
     setError('voucherInput', '')
-    const saved = calculate({ ...draft, voucher: code }).voucherDiscount
-    notify('success', 'Voucher applied', `${code}: ${VOUCHERS[code].label}. You save ${fmt(saved)}.`)
+    const saved = calculate({ ...draft, voucher: code }, catalog.vouchers).voucherDiscount
+    notify('success', 'Voucher applied', `${code}: ${voucherLabel(catalog.vouchers[code])}. You save ${fmt(saved)}.`)
   }
 
   function clearRouteSearch() {
@@ -303,7 +306,7 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
               setError('departDate', '')
               setError('cabinGrid', '')
             }} />
-            {route && <SailingDates route={route} selected={date} onChange={changeDate} error={errors.departDate} />}
+            {route && <SailingDates route={route} dates={dates} selected={date} onChange={changeDate} error={errors.departDate} />}
             {route && date && <>
               <h3 className="section-title"><Icon name="bed" /> Cabin class</h3>
               <CabinCards route={route} date={date} selected={cabinId} bookings={bookings} error={errors.cabinGrid} onSelect={id => {
@@ -391,7 +394,7 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
                   </div>
                   <FieldError id="voucherInput" error={errors.voucherInput} />
                   <div id="voucherApplied">{voucher && <span className="chip">
-                    <Icon name="check" /> <span className="code">{voucher}</span> · {VOUCHERS[voucher].label}
+                    <Icon name="check" /> <span className="code">{voucher}</span> · {voucherLabel(catalog.vouchers[voucher])}
                     <button type="button" id="removeVoucher" aria-label={`Remove voucher ${voucher}`} onClick={() => {
                       update({ voucher: null })
                       notify('info', 'Voucher removed', `${voucher} is no longer applied.`)

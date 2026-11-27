@@ -10,7 +10,8 @@ const MAX_REQUESTS = 20
 
 const peso = amount => `PHP ${Number(amount).toLocaleString('en-PH')}`
 
-// Built once from the same data the booking flow uses, so answers match the site.
+// Stable facts, built once from the data the booking flow uses. Sailing dates and vouchers follow in a second block
+// because the admin can change them.
 const SYSTEM = `You are the guest assistant on the Andromeda Royalty Cruise website, a demo booking site for Philippine island voyages aboard the yacht Andromeda.
 
 Answer questions about the voyages, sailing dates, cabins, prices, add-ons, discounts, and how booking works on this site. Use only the facts below. If something is not covered here, say you don't have that information rather than guessing. Politely decline topics unrelated to the cruise.
@@ -20,7 +21,7 @@ You cannot make, change, or cancel bookings. To book, the guest picks a voyage o
 Reply in plain text without Markdown, in the language the guest writes in. Keep replies short: a few sentences, or a brief list when comparing options. Show prices in Philippine pesos.
 
 VOYAGES
-${ROUTES.map(route => `- ${route.name} (${route.region}), ${route.nights} nights. Ports: ${route.ports.join(' > ')}. ${route.desc} Sailing dates: ${route.dates.join(', ')}.`).join('\n')}
+${ROUTES.map(route => `- ${route.name} (${route.region}), ${route.nights} nights. Ports: ${route.ports.join(' > ')}. ${route.desc}`).join('\n')}
 
 CABINS (rate is per guest, per night)
 ${CABINS.map(cabin => `- ${cabin.name}: ${peso(cabin.rate)}. ${cabin.desc} ${cabin.capacity} guest places per sailing.`).join('\n')}
@@ -31,13 +32,30 @@ ${ADDONS.map(addon => `- ${addon.name}: ${peso(addon.price)}. ${addon.desc}.`).j
 PRICING
 - Fare = cabin rate x nights x guests, plus add-ons x guests.
 - PWD discount: ${PWD_RATE * 100}% off the fare and add-ons, with a valid PWD ID number.
-- Voucher codes are applied after the PWD discount: ${Object.entries(VOUCHERS).map(([code, voucher]) => `${code} (${voucher.label})`).join(', ')}. One voucher per booking.
+- One voucher code per booking, applied after the PWD discount.
 - Port fees and taxes: ${peso(PORT_FEE)} per guest, added after discounts.
 - Up to ${MAX_PAX} guests per booking.
 
 ON BOARD
 - Full board and evening entertainment are included on every voyage.
 - The site has a 3D tour of the yacht with walkthroughs of the cabins, pool deck, dining room, bridge, lounge, and spa.`
+
+// Sailing dates and vouchers come from the visitor's browser; anything that isn't a known voyage, a date, or a
+// well-formed code is dropped, and labels are rebuilt here so no free text reaches the prompt.
+function offers(catalog) {
+  const sailings = ROUTES.map(route => {
+    const sent = catalog?.sailings?.[route.id]
+    const dates = Array.isArray(sent) ? sent.filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).slice(0, 40) : route.dates
+    return `- ${route.name}: ${dates.join(', ') || 'no sailings open'}`
+  })
+  const sent = Array.isArray(catalog?.vouchers)
+    ? catalog.vouchers.filter(voucher => /^[A-Z0-9]{3,16}$/.test(voucher?.code) && Number(voucher.value) > 0).slice(0, 30)
+    : Object.entries(VOUCHERS).map(([code, voucher]) => ({ code, ...voucher }))
+  const vouchers = sent.map(voucher => voucher.type === 'percent'
+    ? `${voucher.code} (${Math.round(Math.min(Number(voucher.value), 0.9) * 100)}% off)`
+    : `${voucher.code} (${peso(Number(voucher.value))} off)`)
+  return `OPEN SAILING DATES\n${sailings.join('\n')}\n\nACTIVE VOUCHER CODES\n${vouchers.join(', ') || 'None right now.'}`
+}
 
 const hits = new Map()
 
@@ -108,7 +126,7 @@ export default async function handler(req, res) {
     output_config: { effort: 'low' },
     system: [
       { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
-      { type: 'text', text: `Today is ${new Date().toISOString().slice(0, 10)}.\n${bookingContext(body.bookings)}` },
+      { type: 'text', text: `Today is ${new Date().toISOString().slice(0, 10)}.\n\n${offers(body.catalog)}\n\n${bookingContext(body.bookings)}` },
     ],
     messages,
   })
