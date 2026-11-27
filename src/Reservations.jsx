@@ -19,21 +19,20 @@ export function MyBookings({ visible, bookings, onStart, onView, onCancel }) {
   return (
     <section id="view-bookings" className={visible ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-bookings">
       <div className="bookings-head">
-        <div><h2>My bookings</h2><p className="muted">Saved on this device. View a receipt or cancel a reservation.</p></div>
+        <div><h2>My bookings</h2><p className="muted">Saved on this device.</p></div>
       </div>
       <div className="bookings-tools">
-        <Search id="bookingSearch" label="Search bookings" placeholder="Search by reference no. or guest name" value={search} onChange={setSearch} />
+        <Search id="bookingSearch" label="Search bookings" placeholder="Reference or guest name" value={search} onChange={setSearch} />
       </div>
       <p className="search-meta" id="bookingMeta" aria-live="polite">
         {bookings.length > 0 && (query ? `${matches.length} of ${plural(bookings.length, 'booking')} match “${query}”` : `${plural(bookings.length, 'booking')} saved`)}
       </p>
       <div className="booking-list" id="bookingList">
         {!bookings.length && <Empty icon="clipboard" title="No bookings yet">
-          <p>Your reservations will appear here once you book a cruise.</p>
           <button type="button" className="btn btn-sm" data-action="start" onClick={onStart}>Book a cruise</button>
         </Empty>}
         {bookings.length > 0 && !matches.length && <Empty icon="search" title="No bookings found">
-          <p>Nothing matches “{query}”. Check the reference number or name.</p>
+          <p>Try another reference or name.</p>
           <button type="button" className="btn btn-ghost btn-sm" data-action="clear-search" onClick={clear}>Clear search</button>
         </Empty>}
         {matches.map(booking => {
@@ -93,7 +92,7 @@ function RevenueByRoute({ active }) {
           </div>
           <span className="val">{fmt(total).replace('.00', '')}</span>
         </div>)}
-        {!active.length && <p className="muted small">No revenue yet. Bookings will appear here.</p>}
+        {!active.length && <p className="muted small">No revenue yet.</p>}
       </div>
     </div>
   )
@@ -125,7 +124,7 @@ function Occupancy({ bookings, active }) {
         </select>
       </div>
       <div id="occupancy">
-        {!sailing ? <Empty icon="bed"><p>Occupancy appears once a sailing has bookings.</p></Empty> : <>
+        {!sailing ? <Empty icon="bed"><p>No booked sailings.</p></Empty> : <>
           {cabins.map(cabin => <div className="occ-row" key={cabin.id}>
             <div className="occ-label"><strong>{cabin.name}</strong><span>{cabin.used} / {cabin.capacity} guests · {cabin.percent}%</span></div>
             <div className="bar" role="progressbar" aria-label={`${cabin.name} occupancy`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={cabin.percent}>
@@ -151,9 +150,9 @@ function ReservationTable({ bookings, onView, onCancel, onDelete }) {
   )
   return (
     <div className="card">
-      <h3><Icon name="clipboard" /> All reservations</h3>
+      <h3><Icon name="clipboard" /> Reservations</h3>
       <div className="admin-tools">
-        <Search id="adminSearch" label="Search reservations" placeholder="Search reference, guest name, or email" value={search} onChange={setSearch} showClear={false} />
+        <Search id="adminSearch" label="Search reservations" placeholder="Reference, guest, or email" value={search} onChange={setSearch} showClear={false} />
         <label htmlFor="adminStatus" className="sr-only">Filter by status</label>
         <select id="adminStatus" className="input" value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option><option>Confirmed</option><option>Cancelled</option></select>
         <label htmlFor="adminRoute" className="sr-only">Filter by route</label>
@@ -189,7 +188,7 @@ function ReservationTable({ bookings, onView, onCancel, onDelete }) {
             })}
             {!matches.length && <tr><td colSpan={10}>
               <Empty icon="search" title={bookings.length ? 'No matching reservations' : 'No reservations yet'}>
-                <p>{bookings.length ? 'Try a different search or filter.' : 'Load sample bookings or make one from “Book a Cruise”.'}</p>
+                <p>{bookings.length ? 'Change the search or filters.' : 'Book a cruise or load samples.'}</p>
               </Empty>
             </td></tr>}
           </tbody>
@@ -204,10 +203,10 @@ export function Admin({ visible, bookings, onSeed, onClear, onView, onCancel, on
   return (
     <section id="view-admin" className={visible ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-admin">
       <div className="bookings-head">
-        <div><h2>Reservations dashboard</h2><p className="muted">Administrator · Live overview of bookings saved on this device.</p></div>
+        <div><h2>Dashboard</h2><p className="muted">Saved on this device.</p></div>
         <div className="head-actions">
           <button type="button" className="btn btn-ghost" id="seedBtn" onClick={onSeed}><Icon name="database" /> Load sample bookings</button>
-          <button type="button" className="btn btn-ghost" id="clearAllBtn" disabled={!bookings.length} onClick={onClear}><Icon name="trash" /> Clear All Bookings</button>
+          <button type="button" className="btn btn-ghost" id="clearAllBtn" disabled={!bookings.length} onClick={onClear}><Icon name="trash" /> Clear bookings</button>
         </div>
       </div>
       <Metrics bookings={bookings} active={active} />

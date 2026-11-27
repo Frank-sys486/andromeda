@@ -12,7 +12,7 @@ export default memo(function YachtViewer() {
 
       <div className="viewer-loading" id="viewerLoading" role="status">
         <div className="compass"><div className="ring"></div><div className="ring two"></div><div className="core"><svg className="icon" aria-hidden="true"><use href="#i-ship"/></svg></div></div>
-        <p>Preparing the 3D yacht…</p>
+        <p>Loading yacht…</p>
         <div className="loader-bar indeterminate"><span></span></div>
       </div>
 
@@ -28,12 +28,10 @@ export default memo(function YachtViewer() {
         <button type="button" id="vFull" aria-label="Full screen" title="Full screen"><svg className="icon" aria-hidden="true"><use href="#i-maximize"/></svg></button>
       </div>
 
-      <div className="viewer-badge"><svg className="icon" aria-hidden="true"><use href="#i-box"/></svg> Interactive 3D · The Andromeda</div>
-
       <div className="viewer-fallback hidden" id="viewerFallback">
         <span className="empty-ic"><svg className="icon" aria-hidden="true"><use href="#i-alert-triangle"/></svg></span>
         <h4>The 3D tour couldn’t load</h4>
-        <p>It needs an internet connection and a browser that supports WebGL. Check your connection and refresh the page.</p>
+        <p>Check your connection and refresh in a WebGL-enabled browser.</p>
       </div>
     </div>
   )

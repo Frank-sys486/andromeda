@@ -24,3 +24,5 @@ Memorable moment: The yacht photograph opens along the horizon; its movement giv
 Constraints: Preserve all model controls, keyboard inputs, fullscreen, lazy loading, WebGL fallback, photo attribution, and browser-local reservation state. Keep factual claims grounded in the existing content. Reduced motion removes nonessential spatial movement.
 
 Verification: User explicitly requested linting only and will perform browser review. No screenshot or render verdict is claimed.
+
+Copy: direct headings and brief factual details. No repeated section intros, hero captions, or sign-in slogans. Keep form instructions, errors, check-in requirements, credits, and demo notices.

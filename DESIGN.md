@@ -194,10 +194,10 @@ Selection highlighting uses the existing pale green background (`#c9dfd5`) with 
 
 ### Hierarchy
 
-- **Display:** the frontmatter display role serves the main welcome. Its three authored lines give the first viewport a deliberate silhouette. The italic closing phrase is smaller (`0.7em`) with a looser line height (`1.4`) and stays on one line in source.
-- **Headline:** section and onboard headings use the frontmatter headline role, often two lines with a green italic phrase. Sign-in has its own compact heading (`2.8rem`; `2.5rem` on small screens), while the photographic welcome story is responsive (`clamp(2.8rem, 4.6vw, 5rem)`).
+- **Display:** the frontmatter display role serves the two-line welcome. Keep the headline direct and the supporting destination sentence brief.
+- **Headline:** section and onboard headings use the frontmatter headline role without duplicate descriptors or introductory paragraphs. Sign-in uses `2.8rem`, reduced to `2.5rem` on small screens.
 - **Title:** voyage names and experience titles sit around the title size. The lead voyage expands to `clamp(2rem, 3.2vw, 3.2rem)`. Form panels step down to `1.6rem`; internal card titles are `1.2rem`. This is an optical hierarchy, not a uniform modular ratio.
-- **Body:** the root is `1rem` with the frontmatter body line height. Marketing introductions use the smaller marketing-body role; hero copy is `0.91rem` with line height `1.85` and a maximum width of `420px`. Section supporting copy has a `440px` wrapper. Experience copy uses `0.8rem` and line height `1.85`. Do not widen these supporting passages into full-page prose.
+- **Body:** the root is `1rem` with the frontmatter body line height. Hero copy is `0.91rem`, line height `1.85`, capped at `420px`. Onboard copy uses `0.88rem` and line height `1.9`; experience details use `0.8rem` and line height `1.85`. Supporting copy adds facts rather than restating headings.
 - **Label:** form labels use the frontmatter label role and stay adjacent to their input. Hints and errors are smaller (`0.76rem` and `0.78rem`). Navigation starts from the navigation role; action tabs and buttons use weight `600`.
 - **Reference:** codes and booking identifiers use a monospace stack for recognition. Currency totals and prominent rates use the serif face, while calculation rows retain the sans face.
 
@@ -213,7 +213,7 @@ The page uses a fluid shared gutter from the frontmatter, capped marketing secti
 
 The landing page is public: visitors can navigate destinations, onboard content, and the 3D tour immediately. Reservation actions request sign-in and retain the selected voyage; the reservation wizard and saved bookings only mount for an existing authorized demo session.
 
-1. **Sign-in on request:** a fixed full-screen two-column composition (`1.1fr 1fr`) pairs a full-height yacht photograph and gradient with an unboxed form. The story sits low on the photographic half; the form stays capped at `460px`. Visible labels, an integrated password toggle, validation text, and the browser-local demo notice define the task. Continue browsing and Escape dismiss sign-in; focus stays within the dialog while open and returns to the triggering control without scrolling on close. Successful sign-in resumes the requested booking destination.
+1. **Sign-in on request:** a fixed full-screen two-column composition (`1.1fr 1fr`) pairs a full-height yacht photograph and gradient with an unboxed form. The photographic half has no promotional text; the form occupies the second column and stays capped at `460px`. Visible labels, an integrated password toggle, validation text, and the browser-local demo notice define the task. Continue browsing and Escape dismiss sign-in; focus stays within the dialog while open and returns to the triggering control without scrolling on close. Successful sign-in resumes the requested booking destination.
 2. **Welcome:** a split grid (`1fr 1.05fr`) places large left-aligned display type beside a tall, uninterrupted photograph. Its minimum height fills the viewport below the measured header; the image stretches with its grid row. The section can grow on short screens to keep the content readable. The reservation action and direct 3D link sit together under short supporting copy. The four-column highlights strip is removed; destinations follow the hero directly.
 3. **Voyages:** an editorial listing begins with one wide image-and-copy feature spanning both grid columns. The remaining voyages form two columns of smaller image-and-copy rows. Every whole listing is a button, separated by a fine bottom rule. Images have square cuts; there is no surrounding card shell on this marketing list. The first image is broad (`1.6` aspect ratio); the others start square.
 4. **Yacht showroom:** a full-width green field contains a heading, the actual interactive model, then a vessel rail with name, capacity copy, and cabin action. The viewer is wide (`16/9`) and capped at `680px` high at desktop size. Keep this passage broad enough for the model and its overlays.
@@ -224,7 +224,7 @@ The landing page is public: visitors can navigate destinations, onboard content,
 
 ### Responsive behavior
 
-- **At `max-width: 1250px`:** header content wraps; the section navigation becomes a centered full-width row with a top rule. The tagline disappears. Hero type and spacing tighten, voyage rows narrow, dashboard KPIs become two columns, dashboard analysis stacks, and user name/role text disappears. A separate `960px` rule also sets those dashboard changes.
+- **At `max-width: 1250px`:** header content wraps; the section navigation becomes a centered full-width row with a top rule. Hero type and spacing tighten, voyage rows narrow, dashboard KPIs become two columns, dashboard analysis stacks, and user name/role text disappears. A separate `960px` rule also sets those dashboard changes.
 - **At `max-width: 960px`:** the hero remains two columns and retains its viewport-based minimum height. Section vertical spacing becomes `5rem`. Voyages use one list column, with the lead voyage still split in half. The onboard pair remains two columns with a taller (`3/5`) photograph. The booking summary becomes static and moves above the form. Guest reservation rows become two columns with full-width actions.
 - **At `max-width: 680px`:** the gutter resolves to `1.25rem`. The header keeps its wordmark, shrinks the tab labels to accessible named icons, and retains section navigation. The hero stacks text and an image with a `240px` minimum that grows into the remaining space; its type is `clamp(3rem, 10.5vw, 4.8rem)`. Section padding becomes `4rem`; headings and copy tighten. The lead voyage stacks, while subsequent voyages retain a `95px` image beside copy. Onboard and experiences become one column and remove the middle-image stagger. Booking-band imagery shortens, form grids stack, and receipt padding tightens. Sign-in hides the photographic half and centers its form. Credits become one column.
 - **Small viewer:** at the same `680px` breakpoint the viewer becomes `4/5`; controls move from a vertical right rail to a horizontal bottom rail. Controls remain `42 × 44px`, and the hint moves above them. The model separately adjusts camera field of view when its measured width is below `600px`.
@@ -243,7 +243,7 @@ The exploration pages are predominantly flat. Depth comes from alternating pale 
 
 **The Quiet Surface Rule.** Keep marketing image passages flat and transactional panels bordered. Reserve the shared ambient shadow for the existing document and overlay roles.
 
-The photo overlays are directional gradients that support white captions. The sign-in image is darkened from top to bottom; the hero darkens only near its caption; the onboard caption fades into a deeper bottom gradient. These are readable image treatments, not a general gradient background style. Dialog and loader backdrops darken and blur the page (`4px` and `6px` blur); they communicate a temporary layer.
+The photo overlays are directional gradients that support white captions. The sign-in image is darkened from top to bottom; the hero retains a lower-edge fade; the onboard caption fades into a deeper bottom gradient. These are readable image treatments, not a general gradient background style. Dialog and loader backdrops darken and blur the page (`4px` and `6px` blur); they communicate a temporary layer.
 
 ## Shapes
 
@@ -254,6 +254,8 @@ Fine borders organize cards, rows, fields, navigation state, and section divisio
 **The Frame by Function Rule.** Use unframed image-and-copy compositions for exploration and bordered rounded panels for selection and data entry. A voyage can have both expressions: the editorial marketing listing and the selectable booking card.
 
 ## Components
+
+**Copy:** Use one direct heading per section. Remove repeated intros, promotional captions, and instructions already conveyed by controls. Keep voyage facts, prices, persistent form labels, eligibility rules, actionable errors, destructive-action consequences, check-in requirements, and demo/storage notices.
 
 ### Buttons
 
@@ -297,7 +299,7 @@ The existing controls support zoom, auto-rotate, label visibility, reset, and fu
 
 ### Reservation Progress / Summary / Dashboard
 
-Four circular step markers sit above a single horizontal progress rail. Current steps have marine outlines, completed steps have marine fills and checkmarks, and only completed eligible steps are backward navigation. The active step caption stays readable below. Working panels enter with a modest upward fade (`450ms`, CSS `ease`). The summary stays sticky only where the layout allows it, and green totals use a top rule and serif type.
+Four circular step markers sit above a single horizontal progress rail. Current steps have marine outlines, completed steps have marine fills and checkmarks, and only completed eligible steps are backward navigation. The progressbar announces the current step through its accessible value; the visible caption is omitted to avoid repeating the step labels. Working panels enter with a modest upward fade (`450ms`, CSS `ease`). The summary stays sticky only where the layout allows it, and green totals use a top rule and serif type.
 
 Guest reservation rows give reference and status direct access to receipt/cancel actions. Administrator KPIs and charts use the same marine palette and semantic availability colors; the wide data table scrolls inside its own boundary. Confirmation dialogs preserve explicit action text, keyboard focus containment, Escape, and focus restoration. These surfaces manage the existing device-local records; visual language must not suggest remote inventory synchronization or payment confirmation.
 
@@ -305,7 +307,7 @@ Guest reservation rows give reference and status direct access to receipt/cancel
 
 The receipt preserves its warm paper and ink sub-palette, serif brand, monospace reference, two-column details, ruled cost breakdown, and cancellation stamp. The success mark scales into place (`400ms`, shared easing); the receipt reveals from its top edge (`1.2s`, `cubic-bezier(.25,.8,.3,1)`). Print actions remain outside the paper surface. Receipt print styles are a document treatment, not a separate luxury brand.
 
-Toasts use white bordered surfaces, a semantic circular icon, title, message, dismiss button, and timer. They arrive from the right (`350ms`, shared easing), and errors use alert semantics. The receipt loader uses the existing four-step progress message and rotating compass rings; these are local UI progress indications, not evidence of a server transaction.
+Toasts use white bordered surfaces, a semantic circular icon, title, message, dismiss button, and timer. They arrive from the right (`350ms`, shared easing), and errors use alert semantics. The receipt loader shows one current progress message with rotating compass rings; these are local UI progress indications, not evidence of a server transaction.
 
 ### Motion / Reduced Motion
 

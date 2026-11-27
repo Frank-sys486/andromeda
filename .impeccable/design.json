@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-26T09:26:11.911025+00:00",
+  "generatedAt": "2026-11-27T07:06:06.278558+00:00",
   "title": "Design System: Andromeda Royalty Cruise",
   "extensions": {
     "colorMeta": {
@@ -95,7 +95,7 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Existing reservation action variant.",
-      "html": "<button type=\"button\" class=\"ds-button\">Reserve your voyage</button>",
+      "html": "<button type=\"button\" class=\"ds-button\">Book a voyage</button>",
       "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.5rem;border-radius:4px;border:1px solid var(--accent,#1b5148);background:var(--accent,#1b5148);color:var(--canvas,#f7f9f8);font-family:var(--sans,Manrope,sans-serif);font-size:1rem;font-weight:600;cursor:pointer;transition:background 160ms,color 160ms}.ds-button:hover{background:var(--accent-deep,#113f37);color:white}.ds-button:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:5px}"
     },
     {
@@ -142,7 +142,7 @@
       "kind": "card",
       "refersTo": "panel",
       "description": "A bordered working surface, reserved for transactional content.",
-      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-title\">Passenger details</h3><p class=\"ds-panel-copy\">Use sample sign-in and passenger details. Demo bookings stay in this browser.</p></section>",
+      "html": "<section class=\"ds-panel\"><h3 class=\"ds-panel-title\">Passenger details</h3><p class=\"ds-panel-copy\">Demo only. Use sample details; bookings stay in this browser.</p></section>",
       "css": ".ds-panel{background:var(--surface,#fff);color:var(--text,#203c38);border:1px solid var(--line,#d2ddd7);border-radius:var(--radius,12px);padding:1.4rem}.ds-panel-title{font:400 1.2rem var(--serif,Georgia,serif);color:var(--accent,#1b5148);margin:0 0 .9rem}.ds-panel-copy{font:.85rem/1.65 var(--sans,Manrope,sans-serif);color:var(--muted,#596f68);margin:0}"
     },
     {
@@ -179,6 +179,11 @@
         "name": "Quiet surfaces",
         "body": "Use flat marketing passages, bordered transactional panels, and shadows for existing document and overlay roles.",
         "section": "elevation"
+      },
+      {
+        "name": "Brief copy",
+        "body": "Use direct headings; keep only factual detail, useful guidance, and important consequences.",
+        "section": "typography"
       }
     ],
     "dos": [

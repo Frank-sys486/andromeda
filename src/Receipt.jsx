@@ -10,9 +10,9 @@ export default function Receipt({ booking, animate = false }) {
       <header className="r-head">
         <div className="r-brand">
           <span className="logo" aria-hidden="true"><Icon name="brand" className="brand" /></span>
-          <div><h3>Andromeda Royalty Cruise</h3><p>Official booking receipt</p></div>
+          <div><h3>Andromeda Royalty Cruise</h3><p>Booking receipt</p></div>
         </div>
-        <div className="r-ref"><span>Reference No.</span><strong>{ref}</strong></div>
+        <div className="r-ref"><span>Reference</span><strong>{ref}</strong></div>
       </header>
       {cancelled && <div className="r-stamp">CANCELLED</div>}
       <p className="r-meta">Booked on {fmtDateTime(createdAt)} · {bookedVia(booking)} · Status:{' '}
@@ -28,9 +28,9 @@ export default function Receipt({ booking, animate = false }) {
         <h5>Add-ons (per guest)</h5>
         <p>{addons.length ? addons.map(addon => `${addon.name} (${fmt(addon.price)})`).join(', ') : 'None'}</p>
       </div>
-      {pwd && <div className="r-block"><h5>PWD discount</h5><p>PWD ID: {maskedId}. Please present the physical ID at check-in.</p></div>}
+      {pwd && <div className="r-block"><h5>PWD discount</h5><p>PWD ID: {maskedId}. Bring the physical ID to check-in.</p></div>}
       <Breakdown fare={breakdown} />
-      <p className="r-foot">Thank you for sailing with Andromeda Royalty Cruise. Please arrive at the port of embarkation at least 2 hours before departure and bring this receipt and a valid ID.</p>
+      <p className="r-foot">Arrive at the port at least 2 hours before departure. Bring this receipt and a valid ID.</p>
     </article>
   )
 }

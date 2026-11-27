@@ -9,8 +9,6 @@ export function BookingBanner() {
       <Photo id="bandImg" file={PHOTOS.fleet} width={1600} />
       <div>
         <h2>Reserve your voyage</h2>
-        <p>Choose your route, tell us who's coming aboard, and we'll have your cabin ready.</p>
-        <span className="section-label">Reservations</span>
       </div>
     </div>
   )
@@ -33,7 +31,6 @@ function Progress({ step, onStep }) {
           </li>
         })}
       </ol>
-      <p className="step-caption" id="stepCaption">Step {step} of 4 · {STEP_NAMES[step - 1]}</p>
     </div>
   )
 }
@@ -69,7 +66,6 @@ function RouteCards({ query, selected, onSelect, onClear }) {
         ))}
       </div>
       {!routes.length && <Empty icon="search" title="No cruises found">
-        <p>We couldn't find a voyage matching “{query}”.</p>
         <button type="button" className="btn btn-ghost btn-sm" id="noResultsClear" onClick={onClear}>Clear search</button>
       </Empty>}
     </>
@@ -116,7 +112,7 @@ function FullSummary({ route, cabin, draft, fare }) {
       <div className="card" id="summaryCard">
         <h3><Icon name="ship" /> Your voyage</h3>
         <div id="summaryBody" aria-live="polite">
-          {!route ? <p className="muted small">Pick a cruise to start planning. Your fare will update here as you go.</p> : <>
+          {!route ? <p className="muted small">Select a voyage.</p> : <>
             <div className="sum-trip">
               <h4>{route.name}</h4>
               <p>{route.ports.join(' → ')}</p>
@@ -127,7 +123,7 @@ function FullSummary({ route, cabin, draft, fare }) {
                 <dt>Guests</dt><dd>{draft.pax || '—'}</dd>
               </dl>
             </div>
-            {cabin ? <Breakdown fare={fare} /> : <p className="muted small">Choose a cabin class to see your fare.</p>}
+            {cabin ? <Breakdown fare={fare} /> : <p className="muted small">Select a cabin to see the total.</p>}
           </>}
         </div>
       </div>
@@ -309,14 +305,12 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
         <div>
           {step === 1 && <div className="panel" id="step-1">
             <h2 tabIndex={-1} ref={heading}>Choose your voyage</h2>
-            <p className="lead">Search by destination, port, or number of nights.</p>
-            <Search id="routeSearch" label="Search cruises" placeholder="Try “Coron”, “Cebu”, or “3 nights”" value={query} onChange={setQuery} />
+            <Search id="routeSearch" label="Search cruises" placeholder="Destination, port, or nights" value={query} onChange={setQuery} />
             <RouteCards query={query.trim()} selected={routeId} onClear={clearRouteSearch} onSelect={id => {
               onSelectRoute(id)
               setError('departDate', '')
             }} />
-            <h3 className="section-title"><Icon name="calendar" /> Departure date</h3>
-            <div className="field" style={{ maxWidth: 360 }}>
+            <div className="field" style={{ maxWidth: 360, marginTop: '1.8rem' }}>
               <label htmlFor="departDate">Sailing date <span className="req">*</span></label>
               <select {...fieldProps('departDate', 'date')} disabled={!route} onChange={event => changeDate(event.target.value)}>
                 <option value="">{route ? 'Choose a sailing date' : 'Select a cruise route first'}</option>
@@ -330,7 +324,6 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
 
           {step === 2 && <div className="panel" id="step-2">
             <h2 tabIndex={-1} ref={heading}>Passenger details</h2>
-            <p className="lead">Tell us about the lead guest and who's sailing with you.</p>
             <div className="card">
               <h3><Icon name="user" /> Lead guest</h3>
               <div className="form-grid">
@@ -364,7 +357,7 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
               </div>
             </div>
             <div className="card">
-              <h3><Icon name="sparkles" /> Onboard add-ons <span className="muted small" style={{ fontFamily: 'var(--sans)' }}>(optional, per guest)</span></h3>
+              <h3><Icon name="sparkles" /> Add-ons <span className="muted small" style={{ fontFamily: 'var(--sans)' }}>(optional)</span></h3>
               <div className="addon-grid" id="addonGrid">
                 {ADDONS.map(addon => <label className="addon" key={addon.id}>
                   <input type="checkbox" id={`addon-${addon.id}`} checked={addons.includes(addon.id)}
@@ -378,14 +371,13 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
 
           {step === 3 && <div className="panel" id="step-3">
             <h2 tabIndex={-1} ref={heading}>Discounts &amp; review</h2>
-            <p className="lead">Apply any discounts, then check everything before you confirm.</p>
             <div className="review-grid">
               <div>
                 <div className="card">
                   <h3><Icon name="accessibility" /> PWD discount</h3>
                   <label className="check-row" htmlFor="pwdToggle">
                     <input type="checkbox" id="pwdToggle" checked={pwd} onChange={e => togglePwd(e.target.checked)} />
-                    <span>Apply PWD Discount (20%)</span>
+                    <span>Apply 20% discount</span>
                   </label>
                   {pwd && <div className="field" id="pwdIdWrap" style={{ marginTop: '1rem' }}>
                     <label htmlFor="pwdId">PWD ID number <span className="req">*</span></label>
@@ -433,7 +425,6 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
               <div className="success-banner">
                 <div className="tick"><Icon name="check" /></div>
                 <h2 tabIndex={-1} ref={heading}>You're booked!</h2>
-                <p className="muted">Your reservation is confirmed and saved to {admin ? 'the dashboard' : 'My Bookings'}.</p>
               </div>
               <div id="receiptSlot"><Receipt booking={receipt} animate /></div>
               <div className="receipt-actions">

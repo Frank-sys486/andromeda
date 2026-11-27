@@ -16,7 +16,7 @@ const NAVIGATION = [
   ['yacht3d', '3D Tour'],
   ['booking', 'Reservations'],
 ]
-const RECEIPT_STEPS = ['Verifying passenger details', 'Applying discounts', 'Reserving your cabin', 'Generating receipt']
+const RECEIPT_STEPS = ['Checking details', 'Applying discounts', 'Reserving cabin', 'Preparing receipt']
 
 function readSession() {
   try {
@@ -50,7 +50,7 @@ function Header({ session, view, scrolled, activeSection, bookingCount, onNaviga
     <header ref={header} className={`site-header${scrolled ? ' scrolled' : ''}`}>
       <a className="brand" href="#home" onClick={onSection} aria-label="Andromeda Royalty Cruise — home">
         <span className="logo" aria-hidden="true"><Icon name="brand" className="brand" /></span>
-        <div><h1>Andromeda <small>Royalty Cruise</small></h1><p className="tagline">Voyages across the Philippine seas</p></div>
+        <div><h1>Andromeda <small>Royalty Cruise</small></h1></div>
       </a>
       <div className="header-right">
         <nav className="nav-links" aria-label="Page sections">
@@ -84,9 +84,6 @@ function ReceiptLoader({ step }) {
       <div className="loader-card">
         <div className="compass"><div className="ring" /><div className="ring two" /><div className="core"><Icon name="ship" /></div></div>
         <p className="loader-text" id="loaderText">{step < RECEIPT_STEPS.length ? `${RECEIPT_STEPS[step]}…` : 'Receipt ready!'}</p>
-        <ul className="loader-steps" id="loaderSteps">
-          {RECEIPT_STEPS.map((label, index) => <li key={label} className={index < step ? 'done' : index === step ? 'active' : ''}>{label}</li>)}
-        </ul>
         <div className="loader-bar"><span id="loaderFill" style={{ width: `${Math.min(step + 1, RECEIPT_STEPS.length) / RECEIPT_STEPS.length * 100}%` }} /></div>
       </div>
     </div>
@@ -210,7 +207,7 @@ export default function App() {
     }))
     if (startingOver || draft.routeId !== id) {
       const route = getRoute(id)
-      notify('info', 'Cruise selected', `${route.name} · ${plural(route.nights, 'night')}. Continue to choose a sailing date.`)
+      notify('info', 'Voyage selected', route.name)
     }
     if (fromShowcase) requestAccess('book', 'booking')
   }
@@ -220,25 +217,22 @@ export default function App() {
     setAuthTarget(null)
     navigate(authTarget?.view || (next.role === 'admin' ? 'admin' : 'book'), authTarget?.target)
     if (next.role === 'admin') {
-      notify('success', 'Signed in as Admin', 'You can now manage all reservations.')
+      notify('success', 'Signed in as Admin')
     } else {
       if (!passengerNameError(next.name)) setDraft(current => ({ ...current, name: current.name || next.name }))
-      notify('success', `Welcome aboard, ${next.name}!`, 'Choose a voyage to get started.')
+      notify('success', 'Signed in')
     }
   }
 
   function signOut() {
     setDialog({
       title: 'Sign out?', icon: 'log-out', confirmText: 'Sign out', cancelText: 'Stay signed in',
-      content: <>
-        <p>You’re signed in as <strong>{session.name}</strong> ({admin ? 'Administrator' : 'Guest'}).</p>
-        <p>Your saved bookings stay on this device. Any booking you haven’t confirmed yet will be cleared.</p>
-      </>,
+      content: <p>Unconfirmed booking details will be cleared. Saved bookings stay on this device.</p>,
       onConfirm: () => {
         saveSession(null)
         resetWizard()
         navigate('book')
-        notify('info', 'Signed out', 'See you on your next voyage.')
+        notify('info', 'Signed out')
       },
     })
   }
@@ -269,7 +263,7 @@ export default function App() {
       saveBookings([booking, ...existing])
       setReceipt(booking)
       setDraft(current => ({ ...current, step: 4 }))
-      notify('success', 'Booking confirmed!', `Reference ${booking.ref} has been saved to ${admin ? 'the dashboard' : 'My Bookings'}.`, 4500)
+      notify('success', 'Booking confirmed', `Reference ${booking.ref}`, 4500)
     }, RECEIPT_STEPS.length * 620 + 500))
   }
 
@@ -281,10 +275,9 @@ export default function App() {
     const route = getRoute(draft.routeId)
     const cabin = getCabin(draft.cabinId)
     setDialog({
-      title: 'Confirm your reservation?', icon: 'ship', confirmText: 'Yes, book my cruise', cancelText: 'Go back and review',
+      title: 'Confirm reservation?', icon: 'ship', confirmText: 'Confirm booking', cancelText: 'Review',
       content: <>
         <p>You’re booking <strong>{route.name}</strong> for <strong>{plural(draft.pax, 'guest')}</strong> in a <strong>{cabin.name}</strong> cabin, sailing on <strong>{fmtDate(draft.date)}</strong>.</p>
-        <p>Please make sure your details are correct before you continue.</p>
         <div className="modal-total"><span>Total amount</span><strong>{fmt(calculate(draft).total)}</strong></div>
       </>,
       onConfirm: () => book(draft),
@@ -369,9 +362,8 @@ export default function App() {
               onOpenBookings={() => navigate(admin ? 'admin' : 'bookings')} admin={admin} onReset={() => {
                 resetWizard()
                 navigate('book', 'progress')
-                notify('info', 'New booking started', 'Choose your next voyage.')
-              }} /> : <div className="card booking-access">
-                <div><h3>Sign in to reserve your voyage</h3><p className="muted">Explore the islands and the yacht freely. Sign in when you’re ready to book.</p></div>
+                notify('info', 'New booking')
+              }} /> : <div className="booking-access">
                 <button type="button" className="btn" onClick={() => requestAccess('book', 'booking')}>Sign in to book <Icon name="arrow-right" /></button>
               </div>}
           </section>
