@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { ADDONS, CABINS, MAX_PAX, PHOTOS, ROUTES, STEP_NAMES, VOUCHERS, addDays, calculate, fmt, fmtDate, getAddon, getCabin, getRoute, passengerNameError, plural, remaining } from './domain.js'
+import { ADDONS, CABINS, MAX_PAX, PHOTOS, ROUTES, STEP_NAMES, VOUCHERS, addDays, calculate, fmt, fmtDate, getAddon, getCabin, getRoute, plural, remaining, validateBooking } from './domain.js'
 import { Breakdown, Empty, FieldError, Highlight, Icon, Photo, Search } from './ui.jsx'
 import Receipt from './Receipt.jsx'
 
@@ -16,9 +16,11 @@ export function BookingBanner() {
 
 function Progress({ step, onStep }) {
   return (
-    <div className="progress" id="progress" role="progressbar" aria-label="Booking progress" aria-valuemin={1} aria-valuemax={4}
-      aria-valuenow={step} aria-valuetext={`Step ${step} of 4: ${STEP_NAMES[step - 1]}`}>
-      <div className="progress-track"><div className="progress-fill" id="progressFill" style={{ width: `${(step - 1) / 3 * 100}%` }} /></div>
+    <div className="progress" id="progress" role="group" aria-label="Booking steps">
+      <div className="progress-track" role="progressbar" aria-label="Booking progress" aria-valuemin={1} aria-valuemax={4}
+        aria-valuenow={step} aria-valuetext={`Step ${step} of 4: ${STEP_NAMES[step - 1]}`}>
+        <div className="progress-fill" id="progressFill" style={{ width: `${(step - 1) / 3 * 100}%` }} />
+      </div>
       <ol className="steps" id="stepList">
         {STEP_NAMES.map((label, index) => {
           const number = index + 1
@@ -35,7 +37,7 @@ function Progress({ step, onStep }) {
   )
 }
 
-function RouteCards({ query, selected, onSelect, onClear }) {
+function RouteCards({ query, selected, onSelect, onClear, error }) {
   const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
   const routes = ROUTES.filter(route => {
     const text = [route.name, route.region, ...route.ports, `${route.nights} nights`, `${route.nights}-night`].join(' ').toLowerCase()
@@ -46,7 +48,8 @@ function RouteCards({ query, selected, onSelect, onClear }) {
       <p className="search-meta" id="searchMeta" aria-live="polite">
         {query ? `${routes.length} of ${ROUTES.length} cruises match “${query}”` : `${ROUTES.length} cruises available`}
       </p>
-      <div className="route-grid" id="routeGrid">
+      <div className="route-grid" id="routeGrid" role="group" aria-label="Voyages" tabIndex={-1}
+        aria-invalid={error ? true : undefined} aria-describedby="routeGrid-error">
         {routes.map(route => (
           <button key={route.id} type="button" className={`route-card${selected === route.id ? ' selected' : ''}`}
             data-route={route.id} aria-pressed={selected === route.id} onClick={() => onSelect(route.id)}>
@@ -65,6 +68,7 @@ function RouteCards({ query, selected, onSelect, onClear }) {
           </button>
         ))}
       </div>
+      <FieldError id="routeGrid" error={error} />
       {!routes.length && <Empty icon="search" title="No cruises found">
         <button type="button" className="btn btn-ghost btn-sm" id="noResultsClear" onClick={onClear}>Clear search</button>
       </Empty>}
@@ -72,22 +76,36 @@ function RouteCards({ query, selected, onSelect, onClear }) {
   )
 }
 
-function CabinCards({ route, date, selected, bookings, onSelect }) {
+function SailingDates({ route, selected, onChange, error }) {
   return (
-    <div className="cabin-grid" id="cabinGrid">
+    <fieldset className="sailing-picker">
+      <legend>Sailing date</legend>
+      <div className="sailing-grid" id="departDate" role="group" aria-label="Sailing dates" tabIndex={-1}
+        aria-invalid={error ? true : undefined} aria-describedby="departDate-error">
+        {route.dates.map(day => (
+          <label key={day} className="sailing-option">
+            <input type="radio" name="sailing-date" value={day} required checked={selected === day} onChange={() => onChange(day)} />
+            <span><strong>{fmtDate(day)}</strong><small>Returns {fmtDate(addDays(day, route.nights))}</small></span>
+          </label>
+        ))}
+      </div>
+      <FieldError id="departDate" error={error} />
+    </fieldset>
+  )
+}
+
+function CabinCards({ route, date, selected, bookings, onSelect, error }) {
+  return (
+    <div className="cabin-grid" id="cabinGrid" role="group" aria-label="Cabins" tabIndex={-1}
+      aria-invalid={error ? true : undefined} aria-describedby="cabinGrid-error">
       {CABINS.map(cabin => {
         const isSelected = cabin.id === selected
-        const left = route && date ? remaining(bookings, route.id, date, cabin.id) : null
-        let availability = 'Select a cruise first'
-        let availabilityClass = 'none'
-        if (route && !date) availability = 'Pick a date to see availability'
-        if (left !== null) {
-          availability = left === 0 ? 'Sold out' : `${left} of ${cabin.capacity} guest slots left`
-          availabilityClass = left === 0 ? 'out' : left <= 3 ? 'low' : ''
-        }
+        const left = remaining(bookings, route.id, date, cabin.id)
+        const availability = left === 0 ? 'Sold out' : `${left} of ${cabin.capacity} guest slots left`
+        const availabilityClass = left === 0 ? 'out' : left <= 3 ? 'low' : ''
         return (
           <button key={cabin.id} type="button" className={`cabin-card${isSelected ? ' selected' : ''}`}
-            data-cabin={cabin.id} aria-pressed={isSelected} disabled={!route || left === 0} onClick={() => onSelect(cabin.id)}>
+            data-cabin={cabin.id} aria-pressed={isSelected} disabled={left === 0} onClick={() => onSelect(cabin.id)}>
             <div className="cabin-ph">
               <Photo file={cabin.photo} width={600} alt={`${cabin.name} cabin`} />
               <span className="tier"><Icon name={isSelected ? 'check' : 'bed'} /> {isSelected ? 'Selected' : cabin.name}</span>
@@ -123,7 +141,7 @@ function FullSummary({ route, cabin, draft, fare }) {
                 <dt>Guests</dt><dd>{draft.pax || '—'}</dd>
               </dl>
             </div>
-            {cabin ? <Breakdown fare={fare} /> : <p className="muted small">Select a cabin to see the total.</p>}
+            {draft.date && cabin ? <Breakdown fare={fare} /> : <p className="muted small">Select a sailing and cabin to see the total.</p>}
           </>}
         </div>
       </div>
@@ -131,36 +149,6 @@ function FullSummary({ route, cabin, draft, fare }) {
   )
 }
 
-function validate(draft, bookings) {
-  const errors = {}
-  if (draft.step === 1) {
-    if (!draft.routeId) errors.routeGrid = 'Please choose a cruise route to continue.'
-    else {
-      if (!draft.date) errors.departDate = 'Please choose a sailing date.'
-      if (!draft.cabinId) errors.cabinGrid = 'Please select a cabin class.'
-      else if (draft.date && !remaining(bookings, draft.routeId, draft.date, draft.cabinId)) {
-        errors.cabinGrid = 'That cabin class is sold out for this date.'
-      }
-    }
-  }
-  if (draft.step === 2) {
-    const nameError = passengerNameError(draft.name.trim())
-    if (nameError) errors.guestName = nameError
-    if (!draft.email.trim()) errors.guestEmail = 'Email address is required.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(draft.email.trim())) errors.guestEmail = 'Enter a valid email, like name@email.com.'
-    if (!draft.phone) errors.guestPhone = 'Mobile number is required.'
-    else if (!/^09\d{9}$/.test(draft.phone)) errors.guestPhone = 'Use the format 09XXXXXXXXX (11 digits).'
-    const left = remaining(bookings, draft.routeId, draft.date, draft.cabinId)
-    if (!Number.isInteger(draft.pax) || draft.pax < 1 || draft.pax > MAX_PAX) errors.pax = `Guests must be between 1 and ${MAX_PAX}.`
-    else if (draft.pax > left) errors.pax = `Only ${plural(left, 'slot')} left in ${getCabin(draft.cabinId).name} for this date.`
-  }
-  if (draft.step === 3 && draft.pwd) {
-    const id = draft.pwdId.trim()
-    if (!id) errors.pwdId = 'Enter the PWD ID number to claim the discount.'
-    else if (!/^[A-Za-z0-9-]{4,20}$/.test(id)) errors.pwdId = 'Use 4–20 letters, numbers, or dashes.'
-  }
-  return errors
-}
 
 export default function Booking({ draft, setDraft, bookings, notify, onSelectRoute, onConfirm, receipt, onPrint, onOpenBookings, onReset, admin }) {
   const [query, setQuery] = useState('')
@@ -176,7 +164,8 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
   useEffect(() => {
     if (previousStep.current === step) return
     previousStep.current = step
-    document.getElementById('progress').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('progress').scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' })
     const timer = setTimeout(() => heading.current?.focus({ preventScroll: true }), 300)
     return () => clearTimeout(timer)
   }, [step])
@@ -204,15 +193,16 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
   }
 
   function next() {
-    const nextErrors = validate(draft, bookings)
+    const nextErrors = validateBooking(draft, bookings)
     const items = Object.entries(nextErrors)
     if (items.length) {
       setErrors(nextErrors)
       const [id, message] = items[0]
       const element = document.getElementById(id)
-      if (id === 'routeGrid') element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      else if (id !== 'cabinGrid') element.focus()
-      notify('error', items.length > 1 ? `${items.length} things need your attention` : 'Please check your details', message)
+      const control = element.querySelector('input:not(:disabled), button:not(:disabled)') || element
+      control.focus({ preventScroll: true })
+      element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
+      notify('error', 'Check your booking', message)
     } else if (step < 3) {
       setErrors({})
       update({ step: step + 1 })
@@ -223,6 +213,7 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
 
   function changeDate(nextDate) {
     setError('departDate', '')
+    setError('cabinGrid', '')
     if (cabin && nextDate && !remaining(bookings, routeId, nextDate, cabinId)) {
       update({ date: nextDate, cabinId: null })
       notify('warning', 'Cabin sold out', `${cabin.name} is full on this date. Please pick another cabin.`)
@@ -304,22 +295,23 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
       <div className={`layout${step >= 3 ? ' no-aside' : ''}`} id="layout">
         <div>
           {step === 1 && <div className="panel" id="step-1">
-            <h2 tabIndex={-1} ref={heading}>Choose your voyage</h2>
+            <h2 tabIndex={-1} ref={heading}>Browse voyages</h2>
             <Search id="routeSearch" label="Search cruises" placeholder="Destination, port, or nights" value={query} onChange={setQuery} />
-            <RouteCards query={query.trim()} selected={routeId} onClear={clearRouteSearch} onSelect={id => {
+            <RouteCards query={query.trim()} selected={routeId} error={errors.routeGrid} onClear={clearRouteSearch} onSelect={id => {
               onSelectRoute(id)
+              setError('routeGrid', '')
               setError('departDate', '')
+              setError('cabinGrid', '')
             }} />
-            <div className="field" style={{ maxWidth: 360, marginTop: '1.8rem' }}>
-              <label htmlFor="departDate">Sailing date <span className="req">*</span></label>
-              <select {...fieldProps('departDate', 'date')} disabled={!route} onChange={event => changeDate(event.target.value)}>
-                <option value="">{route ? 'Choose a sailing date' : 'Select a cruise route first'}</option>
-                {route?.dates.map(day => <option key={day} value={day}>{fmtDate(day)}</option>)}
-              </select>
-              <FieldError id="departDate" error={errors.departDate} />
-            </div>
-            <h3 className="section-title"><Icon name="bed" /> Cabin class</h3>
-            <CabinCards route={route} date={date} selected={cabinId} bookings={bookings} onSelect={selectCabin} />
+            {route && <SailingDates route={route} selected={date} onChange={changeDate} error={errors.departDate} />}
+            {route && date && <>
+              <h3 className="section-title"><Icon name="bed" /> Cabin class</h3>
+              <CabinCards route={route} date={date} selected={cabinId} bookings={bookings} error={errors.cabinGrid} onSelect={id => {
+                selectCabin(id)
+                setError('cabinGrid', '')
+              }} />
+              <FieldError id="cabinGrid" error={errors.cabinGrid} />
+            </>}
           </div>}
 
           {step === 2 && <div className="panel" id="step-2">
@@ -410,6 +402,10 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
                 </div>
                 <div className="card">
                   <h3><Icon name="clipboard" /> Trip &amp; guest</h3>
+                  <div className="review-actions">
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ step: 1 })}>Edit voyage</button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ step: 2 })}>Edit guest</button>
+                  </div>
                   <dl className="details" id="reviewDetails">{review.map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}</dl>
                 </div>
               </div>
@@ -439,9 +435,11 @@ export default function Booking({ draft, setDraft, bookings, notify, onSelectRou
 
           {step < 4 && <div className="nav-buttons" id="navButtons">
             {step > 1 && <button type="button" className="btn btn-ghost" id="backBtn" onClick={() => update({ step: step - 1 })}><Icon name="arrow-left" /> Back</button>}
-            <span className="spacer" />
+            {route && date && cabin ? <div className="booking-total" role="status">
+              <span>Total · {plural(pax || 0, 'guest')}</span><strong>{fmt(fare.total)}</strong>
+            </div> : <span className="spacer" />}
             <button type="button" className="btn" id="nextBtn" onClick={next}>
-              {step === 3 ? <><Icon name="check" /> Confirm Booking</> : <>Continue <Icon name="arrow-right" /></>}
+              {step === 3 ? <><Icon name="check" /> Confirm booking</> : <>{step === 1 ? 'Guest details' : 'Review booking'} <Icon name="arrow-right" /></>}
             </button>
           </div>}
         </div>

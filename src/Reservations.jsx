@@ -6,7 +6,7 @@ function BookingStatus({ booking }) {
   return <span className={`pill ${booking.status === 'Cancelled' ? 'cancel' : 'ok'}`}>{booking.status}</span>
 }
 
-export function MyBookings({ visible, bookings, onStart, onView, onCancel }) {
+export function MyBookings({ visible, bookings, onStart, onView }) {
   const [search, setSearch] = useState('')
   const query = search.trim()
   const normalized = query.toLowerCase()
@@ -44,7 +44,6 @@ export function MyBookings({ visible, bookings, onStart, onView, onCancel }) {
             <div><BookingStatus booking={booking} /></div>
             <div className="row-actions">
               <button type="button" className="btn btn-ghost btn-sm" data-action="view" data-ref={booking.ref} onClick={() => onView(booking)}><Icon name="eye" /> View</button>
-              <button type="button" className="btn btn-ghost btn-sm" data-action="cancel" data-ref={booking.ref} disabled={cancelled} onClick={() => onCancel(booking)}><Icon name="x-circle" /> Cancel</button>
             </div>
           </div>
         })}

@@ -26,3 +26,5 @@ Constraints: Preserve all model controls, keyboard inputs, fullscreen, lazy load
 Verification: User explicitly requested linting only and will perform browser review. No screenshot or render verdict is claimed.
 
 Copy: direct headings and brief factual details. No repeated section intros, hero captions, or sign-in slogans. Keep form instructions, errors, check-in requirements, credits, and demo notices.
+
+Customer workspace: signed-in users browse voyages separately from the public landing page. Sailing radios reveal cabins with availability; review offers direct edit actions. Mobile checkout keeps a total and next action visible. Saved customer records are read-only; the yacht tour is available in customer navigation.

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export function useSiteEffects(view, setActiveSection, setScrolled) {
+export function useSiteEffects(view, setActiveSection, setScrolled, authorized) {
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const items = document.querySelectorAll('.reveal')
@@ -31,7 +31,7 @@ export function useSiteEffects(view, setActiveSection, setScrolled) {
       reveal.disconnect()
       nav.disconnect()
     }
-  }, [setActiveSection])
+  }, [view, authorized, setActiveSection])
 
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -39,8 +39,8 @@ export function useSiteEffects(view, setActiveSection, setScrolled) {
     let frame = null
     function update() {
       const y = window.scrollY
-      setScrolled(y > 40 || view !== 'book')
-      if (!reduceMotion && view === 'book' && y < window.innerHeight * 1.2) {
+      setScrolled(y > 40 || authorized || view !== 'book')
+      if (hero && !reduceMotion && !authorized && view === 'book' && y < window.innerHeight * 1.2) {
         hero.style.transform = `translateY(${y * 0.12}px) scale(1.12)`
       }
       frame = null
@@ -54,5 +54,5 @@ export function useSiteEffects(view, setActiveSection, setScrolled) {
       window.removeEventListener('scroll', onScroll)
       if (frame !== null) cancelAnimationFrame(frame)
     }
-  }, [view, setScrolled])
+  }, [view, authorized, setScrolled])
 }

@@ -6,6 +6,8 @@ Guests can sign in with any nonblank name and sample password. The demo admin us
 
 The landing page, voyages, onboard content, and 3D tour are public. Booking actions ask visitors to sign in, retain the selected voyage, and continue to reservations afterward. Visitors can dismiss sign-in with **Continue browsing** or Escape. The booking wizard and saved reservations only render for a supported signed-in session. This is a browser-local demo gate, not server-verified authentication.
 
+Signed-in customers enter **Browse voyages** without the marketing page. Sailing choices show departure and return dates; cabins appear after choosing a date. Customers can edit voyage and guest details from review, view read-only booking records, and open the separate **Yacht tour**. Mobile checkout keeps the total and next action visible.
+
 ## Run locally
 
 Use Node.js 22.12+ or 24.
@@ -31,8 +33,10 @@ The detailed visual system is in [DESIGN.md](DESIGN.md). The redesign keeps the 
 2. Use a private/incognito window to check the signed-out state. The homepage should open immediately with usable destinations, onboard content, and the 3D tour. There should be no sign-in overlay, reservation form, saved bookings, or dashboard.
 3. At desktop width, check that the hero fills the viewport below the header, the four-column highlights strip is absent, and all five voyages, onboard imagery, and the public reservation prompt remain available. Resize the window and repeat at 390px and 320px: navigation and actions should fit, images should stack, and the page should not scroll sideways. On short screens the hero may grow to keep content readable.
 4. Select **3D tour**. Drag the yacht, zoom, pause rotation, hide/show labels, reset, and enter/exit fullscreen. Focus the canvas and try arrow keys, plus/minus, and 0. On a touch device, test drag and pinch.
-5. Select **Book a Cruise**, a voyage's **Book this voyage**, or **Book a voyage**. Sign-in should open. Test **Continue browsing**, Escape, and keyboard Tab/Shift+Tab containment. Reopen sign-in and enter sample details; the selected voyage should remain selected and the page should continue to reservations. Choose a sailing and cabin, then complete a sample booking. Check the total, receipt, My Bookings, refresh persistence, and receipt print preview.
-6. Enable your device's Reduce Motion setting and reload. Content should remain visible, entrances and photo movement should stop, and the 3D controls should still work.
-7. Sign out: the public homepage should remain usable, and the reservation form and saved bookings should disappear. Use the header's **Sign in** with `admin` / `admin` to check the dashboard, filters, and receipt dialog. Keep existing bookings unless you intend to cancel or delete them.
+5. Select a voyage and sign in with sample details. Confirm the customer workspace replaces the marketing page and keeps the selected voyage. Choose a sailing using the date cards, check its return date, and select an available cabin. Changing voyages should clear the previous sailing and cabin.
+6. Try advancing without a voyage, sailing, cabin, or required guest details. Each error should appear near its control and move focus there. Complete the details, apply a voucher, then use **Edit voyage** and **Edit guest** from review. Verify the total updates and saved inputs remain.
+7. At 390px and 320px, check that navigation and the fixed checkout bar fit, all fields can scroll above the bar, and its total includes the port fees. Use keyboard arrows on the sailing radios. With Reduce Motion enabled, booking navigation should avoid smooth scrolling.
+8. Complete a sample booking. Check the receipt, print preview, and refresh persistence. **My Bookings** should provide view-only receipt access; **Browse voyages** should return to selection and start fresh after completion. Open **Yacht tour** and check the model's controls.
+9. Sign out and confirm the public page returns. Sign in as `admin` / `admin` and check that dashboard management remains available. Do not cancel or delete existing records unless intended.
 
 Validation for this redesign is source linting only; browser appearance and interactions need the manual review above. Bookings remain local to this browser. A real booking service and payments are separate work.

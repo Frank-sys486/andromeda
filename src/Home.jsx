@@ -45,6 +45,20 @@ function Experiences() {
   )
 }
 
+export function YachtTour({ goToSection }) {
+  return (
+      <section className="tour-section" id="yacht3d">
+        <div className="section tour-inner">
+          <div className="section-head reveal">
+            <h2>The Andromeda in 3D</h2>
+          </div>
+          <YachtViewer />
+          <div className="vessel-rail"><p>Boutique yacht · 96 guests</p><a href="#booking" onClick={goToSection} className="text-link">Book a cabin <Icon name="arrow-right" /></a></div>
+        </div>
+      </section>
+  )
+}
+
 export function Home({ visible, goToSection, onChooseRoute }) {
   return (
     <div id="view-home" className={visible ? '' : 'hidden'}>
@@ -69,15 +83,7 @@ export function Home({ visible, goToSection, onChooseRoute }) {
         <Destinations onChooseRoute={onChooseRoute} />
       </section>
 
-      <section className="tour-section" id="yacht3d">
-        <div className="section tour-inner">
-          <div className="section-head reveal">
-            <h2>The Andromeda in 3D</h2>
-          </div>
-          <YachtViewer />
-          <div className="vessel-rail"><p>Boutique yacht · 96 guests</p><a href="#booking" onClick={goToSection} className="text-link">Book a cabin <Icon name="arrow-right" /></a></div>
-        </div>
-      </section>
+      <YachtTour goToSection={goToSection} />
 
       <section className="section" id="onboard">
         <div className="onboard">

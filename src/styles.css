@@ -215,6 +215,11 @@ main{max-width:1380px;margin:0 auto;padding:0 var(--gutter) 6rem}
 .booking-band h2{font-size:clamp(2.2rem,4vw,3.5rem);margin-bottom:.8rem}
 .booking-band p{font-size:.85rem;max-width:470px;color:var(--muted)}
 .booking-access{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.booking-workspace{padding-top:2.5rem}
+.booking-workspace aside{top:calc(var(--header-height) + 1.5rem)}
+.customer-tour{margin-top:2.5rem}
+.customer-tour .tour-inner{padding:2rem 0 1.5rem}
+.customer-tour .section-head,.customer-tour .vessel-rail{padding-left:1rem;padding-right:1rem}
 .reveal{opacity:1;transform:none}
 .reveal.in{animation:sectionArrival 650ms var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
 .onboard-media.reveal.in{animation-name:photoArrival}
@@ -318,6 +323,16 @@ mark{background:rgba(27,81,72,.35);color:var(--text);border-radius:3px;padding:0
 .from strong{color:var(--accent)}
 
 /* Forms */
+.sailing-picker{border:0;min-width:0;margin-top:1.8rem}
+.sailing-picker legend{font-family:var(--serif);font-size:1.15rem;margin-bottom:.9rem}
+.sailing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.sailing-option{display:flex;align-items:flex-start;gap:.7rem;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);cursor:pointer}
+.sailing-option:hover{border-color:var(--accent)}
+.sailing-option:has(input:checked){border-color:var(--accent);background:var(--surface-muted)}
+.sailing-option:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.sailing-option input{flex:none;width:18px;height:18px;margin-top:.15rem;accent-color:var(--accent)}
+.sailing-option strong{display:block;font-size:.82rem;line-height:1.5}
+.sailing-option small{display:block;margin-top:.3rem;font-size:.7rem;line-height:1.6;color:var(--muted)}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.2rem}
 .field{display:flex;flex-direction:column;gap:.35rem}
 .field.full{grid-column:1/-1}
@@ -395,6 +410,7 @@ select.input:disabled{opacity:.55;cursor:not-allowed}
 /* Review */
 .review-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
 .review-grid > div{min-width:0}
+.review-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
 dl.details{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem;font-size:.9rem}
 dl.details dt{color:var(--muted)}
 dl.details dd{text-align:right;word-break:break-word}
@@ -437,6 +453,9 @@ aside .card h3{display:flex;align-items:center;gap:.5rem}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .nav-buttons{display:flex;justify-content:space-between;gap:1rem;margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)}
 .nav-buttons .spacer{flex:1}
+.booking-total{display:flex;flex-direction:column;gap:.2rem;margin-left:auto;line-height:1.3;font-variant-numeric:tabular-nums}
+.booking-total span{font-size:.68rem;color:var(--muted)}
+.booking-total strong{font-size:1.15rem;font-weight:600}
 
 /* =========================================================
    RECEIPT
@@ -740,12 +759,19 @@ footer.site-foot{text-align:center;color:var(--muted);font-size:.72rem;padding:3
   .booking-band>div{padding-right:1.5rem}
   .layout{grid-template-columns:1fr}
   aside{position:static;order:-1}
+  .booking-workspace{padding-bottom:6rem}
+  .booking-workspace aside{display:none}
+  .booking-workspace .nav-buttons{position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;gap:1rem;margin:0;padding:1rem var(--gutter) max(1rem,env(safe-area-inset-bottom));background:var(--canvas)}
   .booking-row{grid-template-columns:1fr 1fr;row-gap:.5rem}
   .row-actions{grid-column:1/-1}
 }
 @media(max-width:680px){
   :root{--gutter:1.25rem}
   .site-header{gap:.6rem;padding-top:.65rem}
+  .in-app-view .tabs{order:3;flex-basis:100%;justify-content:space-around;border-top:1px solid var(--line);padding-top:.4rem}
+  .in-app-view .tabs .tab{flex:1;font-size:.65rem;padding:.5rem .4rem}
+  .in-app-view .tabs .tab>span:not(.badge){display:inline}
+  .in-app-view .tabs .tab .icon{display:none}
   .brand{gap:.2rem}
   .brand .logo{width:25px}
   .brand h1{font-size:.87rem;letter-spacing:.06em}
@@ -807,6 +833,10 @@ footer.site-foot{text-align:center;color:var(--muted);font-size:.72rem;padding:3
   .card{padding:1.1rem}
   .receipt{padding:1.6rem 1.2rem}
   .nav-buttons .btn{padding:.8rem 1rem;font-size:.75rem}
+  .booking-workspace .nav-buttons{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem}
+  .booking-workspace .nav-buttons .spacer{display:none}
+  .booking-workspace .nav-buttons #nextBtn{grid-column:1/-1;width:100%}
+  .booking-workspace .booking-total{grid-column:2;justify-self:end;text-align:right;margin-left:0}
   .booking-row{grid-template-columns:1fr}
   .voucher-row{flex-direction:column}
   .auth{display:flex;flex-direction:column;justify-content:center;padding:2rem 1rem;min-height:100svh}

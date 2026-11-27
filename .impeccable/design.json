@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T07:06:06.278558+00:00",
+  "generatedAt": "2026-11-27T09:31:45.519432+00:00",
   "title": "Design System: Andromeda Royalty Cruise",
   "extensions": {
     "colorMeta": {
@@ -127,7 +127,7 @@
       "kind": "nav",
       "refersTo": "navigation-tab",
       "description": "Ordinary named booking actions; selected state is marine green.",
-      "html": "<nav class=\"ds-tabs\" aria-label=\"Main sections\"><button class=\"ds-tab ds-selected\" type=\"button\" aria-current=\"page\">Book a Cruise</button><button class=\"ds-tab\" type=\"button\">My Bookings</button></nav>",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Main sections\"><button class=\"ds-tab ds-selected\" type=\"button\" aria-current=\"page\">Browse voyages</button><button class=\"ds-tab\" type=\"button\">My Bookings</button></nav>",
       "css": ".ds-tabs{display:flex;gap:.2rem}.ds-tab{min-height:42px;padding:.55rem .8rem;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--text,#203c38);font:600 .75rem var(--sans,Manrope,sans-serif);cursor:pointer}.ds-selected{background:var(--accent,#1b5148);color:white}.ds-tab:hover{background:var(--surface-strong,#dbe5df);color:var(--accent-deep,#113f37)}.ds-tab:focus-visible{outline:2px solid var(--accent,#1b5148);outline-offset:5px}"
     },
     {
@@ -156,7 +156,7 @@
   ],
   "narrative": {
     "northStar": "The Contemporary Yacht House",
-    "overview": "A standard, distinctive luxury presentation for Philippine voyages: porcelain surfaces, marine green, expressive Bodoni Moda headlines, Manrope controls, and open photographic listings. The actual procedural 3D yacht is the signature artifact. Source-derived documentation only; rendered appearance and runtime interactions await manual browser review. Landing-page content and the interactive tour are public. Sign-in is requested only for reservation actions or explicitly from the header, can be dismissed, and resumes the selected voyage afterward. The hero fills the viewport below the measured header and has no four-column highlights strip; short screens may grow to keep copy and actions readable.",
+    "overview": "A standard, distinctive luxury presentation for Philippine voyages: porcelain surfaces, marine green, expressive Bodoni Moda headlines, Manrope controls, and open photographic listings. The actual procedural 3D yacht is the signature artifact. Source-derived documentation only; rendered appearance and runtime interactions await manual browser review. Landing-page content and the interactive tour are public. Sign-in is requested only for reservation actions or explicitly from the header, can be dismissed, and resumes the selected voyage afterward. The hero fills the viewport below the measured header and has no four-column highlights strip; short screens may grow to keep copy and actions readable. Signed-in customers use a separate booking workspace with progressive sailing and cabin choices, review edits, a mobile total bar, read-only bookings, and a dedicated yacht tour.",
     "keyCharacteristics": [
       "Square photographic cuts",
       "Fine rules and open listings",

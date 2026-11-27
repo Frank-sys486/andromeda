@@ -81,6 +81,39 @@ export function passengerNameError(name){
   return '';
 }
 
+export function validateBooking(draft, bookings) {
+  const errors = {}
+  if (draft.step === 1) {
+    const route = getRoute(draft.routeId)
+    if (!route) errors.routeGrid = 'Choose a voyage.'
+    else {
+      if (!route.dates.includes(draft.date)) errors.departDate = 'Choose a listed sailing date.'
+      else if (!getCabin(draft.cabinId)) errors.cabinGrid = 'Choose a cabin.'
+      else if (draft.date && !remaining(bookings, draft.routeId, draft.date, draft.cabinId)) {
+        errors.cabinGrid = 'That cabin class is sold out for this date.'
+      }
+    }
+  }
+  if (draft.step === 2) {
+    const nameError = passengerNameError(draft.name.trim())
+    if (nameError) errors.guestName = nameError
+    if (!draft.email.trim()) errors.guestEmail = 'Email address is required.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(draft.email.trim())) errors.guestEmail = 'Enter a valid email, like name@email.com.'
+    if (!draft.phone) errors.guestPhone = 'Mobile number is required.'
+    else if (!/^09\d{9}$/.test(draft.phone)) errors.guestPhone = 'Use the format 09XXXXXXXXX (11 digits).'
+    const left = remaining(bookings, draft.routeId, draft.date, draft.cabinId)
+    if (!Number.isInteger(draft.pax) || draft.pax < 1 || draft.pax > MAX_PAX) errors.pax = `Guests must be between 1 and ${MAX_PAX}.`
+    else if (draft.pax > left) errors.pax = `Only ${plural(left, 'slot')} left in ${getCabin(draft.cabinId).name} for this date.`
+  }
+  if (draft.step === 3 && draft.pwd) {
+    const id = draft.pwdId.trim()
+    if (!id) errors.pwdId = 'Enter the PWD ID number to claim the discount.'
+    else if (!/^[A-Za-z0-9-]{4,20}$/.test(id)) errors.pwdId = 'Use 4–20 letters, numbers, or dashes.'
+  }
+  return errors
+}
+
+
 export function calculate(s){
   const route = getRoute(s.routeId), cabin = getCabin(s.cabinId);
   const pax = Number(s.pax) || 0;

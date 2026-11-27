@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal, flushSync } from 'react-dom'
 import Booking, { BookingBanner } from './Booking.jsx'
 import { addSampleBookings, bookedBy, calculate, createBookingRecord, fmt, fmtDate, freshState, getCabin, getRoute, isAuthorized, passengerNameError, plural, remaining, STORAGE_KEY } from './domain.js'
-import { Footer, Home } from './Home.jsx'
+import { Footer, Home, YachtTour } from './Home.jsx'
 import Receipt from './Receipt.jsx'
 import { Admin, MyBookings } from './Reservations.jsx'
 import SignIn from './SignIn.jsx'
@@ -39,6 +39,7 @@ function readBookings(raw) {
 function Header({ session, view, scrolled, activeSection, bookingCount, onNavigate, onSection, onSignIn, onSignOut }) {
   const header = useRef(null)
   const admin = session?.role === 'admin'
+  const bookLabel = session ? 'Browse voyages' : 'Book a Cruise'
   useLayoutEffect(() => {
     const updateHeight = () => document.documentElement.style.setProperty('--header-height', `${header.current.offsetHeight}px`)
     updateHeight()
@@ -53,18 +54,21 @@ function Header({ session, view, scrolled, activeSection, bookingCount, onNaviga
         <div><h1>Andromeda <small>Royalty Cruise</small></h1></div>
       </a>
       <div className="header-right">
-        <nav className="nav-links" aria-label="Page sections">
+        {!session && <nav className="nav-links" aria-label="Page sections">
           {NAVIGATION.map(([id, label]) => <a key={id} href={`#${id}`} data-section={id} className={activeSection === id ? 'active' : ''} onClick={onSection}>{label}</a>)}
-        </nav>
+        </nav>}
         <nav className="tabs" role="tablist" aria-label="Main sections">
-          <button type="button" className="tab" role="tab" id="tab-book" aria-label="Book a Cruise" aria-controls="view-book" aria-selected={view === 'book'} onClick={() => onNavigate('book', 'booking')}>
-            <Icon name="ship" /> <span>Book a Cruise</span>
+          <button type="button" className="tab" role="tab" id="tab-book" aria-label={bookLabel} aria-controls="view-book" aria-selected={view === 'book'} onClick={() => onNavigate('book', 'booking')}>
+            <Icon name="ship" /> <span>{bookLabel}</span>
           </button>
           {session && !admin && <button type="button" className="tab" role="tab" id="tab-bookings" aria-label={`My Bookings, ${bookingCount} confirmed`} aria-controls="view-bookings" aria-selected={view === 'bookings'} onClick={() => onNavigate('bookings')}>
             <Icon name="clipboard" /> <span>My Bookings</span> <span className="badge" id="bookingCount">{bookingCount}</span>
           </button>}
           {admin && <button type="button" className="tab" role="tab" id="tab-admin" aria-label="Dashboard" aria-controls="view-admin" aria-selected={view === 'admin'} onClick={() => onNavigate('admin')}>
             <Icon name="chart" /> <span>Dashboard</span>
+          </button>}
+          {session && <button type="button" className="tab" role="tab" id="tab-tour" aria-label="Yacht tour" aria-controls="view-tour" aria-selected={view === 'tour'} onClick={() => onNavigate('tour')}>
+            <Icon name="box" /> <span>Yacht tour</span>
           </button>}
         </nav>
         {!session && <button type="button" className="btn btn-ghost btn-sm" onClick={onSignIn}>Sign in</button>}
@@ -113,7 +117,7 @@ export default function App() {
   const admin = session?.role === 'admin'
   const guestBookings = bookings.filter(booking => bookedBy(booking) === 'guest')
   const bookingCount = guestBookings.filter(booking => booking.status === 'Confirmed').length
-  useSiteEffects(view, setActiveSection, setScrolled)
+  useSiteEffects(view, setActiveSection, setScrolled, authorized)
 
   useEffect(() => {
     document.body.classList.toggle('auth-open', !!authTarget)
@@ -180,13 +184,17 @@ export default function App() {
       setAuthTarget({ view: next, target, trigger: document.activeElement })
       return
     }
+    if (next === 'book' && target === 'booking') {
+      if (draft.step === 4) resetWizard()
+      else setDraft(current => ({ ...current, step: 1 }))
+    }
     navigate(next, target)
   }
 
   function goToSection(event) {
     event.preventDefault()
     const target = event.currentTarget.hash.slice(1)
-    if (target === 'booking') requestAccess('book', target)
+    if (authorized || target === 'booking') requestAccess('book', 'booking')
     else navigate('book', target)
   }
 
@@ -204,6 +212,7 @@ export default function App() {
       step: fromShowcase ? 1 : current.step,
       routeId: id,
       date: current.routeId === id ? current.date : '',
+      cabinId: current.routeId === id ? current.cabinId : null,
     }))
     if (startingOver || draft.routeId !== id) {
       const route = getRoute(id)
@@ -350,24 +359,29 @@ export default function App() {
 
   return (
     <>
-      <div className={`${view === 'book' ? '' : 'in-app-view'} ${admin ? 'is-admin' : ''}`} inert={!!authTarget || !!dialog || loaderStep !== null}>
+      <div className={`${authorized || view !== 'book' ? 'in-app-view' : ''} ${admin ? 'is-admin' : ''}`} inert={!!authTarget || !!dialog || loaderStep !== null}>
         <Header session={session} view={view} scrolled={scrolled} activeSection={activeSection} bookingCount={bookingCount}
           onNavigate={requestAccess} onSection={goToSection} onSignIn={() => setAuthTarget({ trigger: document.activeElement })} onSignOut={signOut} />
-        <Home visible={view === 'book'} goToSection={goToSection} onChooseRoute={id => selectRoute(id, true)} />
+        {!authorized && <Home visible={view === 'book'} goToSection={goToSection} onChooseRoute={id => selectRoute(id, true)} />}
         <main>
           <section id="view-book" className={view === 'book' ? '' : 'hidden'} role="tabpanel" aria-labelledby="tab-book">
-            <BookingBanner />
-            {authorized ? <Booking key={wizardKey} draft={draft} setDraft={setDraft} bookings={bookings} notify={notify}
+            {authorized ? <div id="booking" className="booking-workspace"><Booking key={wizardKey} draft={draft} setDraft={setDraft} bookings={bookings} notify={notify}
               onSelectRoute={selectRoute} onConfirm={confirmBooking} receipt={receipt} onPrint={print}
               onOpenBookings={() => navigate(admin ? 'admin' : 'bookings')} admin={admin} onReset={() => {
                 resetWizard()
                 navigate('book', 'progress')
                 notify('info', 'New booking')
-              }} /> : <div className="booking-access">
-                <button type="button" className="btn" onClick={() => requestAccess('book', 'booking')}>Sign in to book <Icon name="arrow-right" /></button>
-              </div>}
+              }} /></div> : <>
+                <BookingBanner />
+                <div className="booking-access">
+                  <button type="button" className="btn" onClick={() => requestAccess('book', 'booking')}>Sign in to book <Icon name="arrow-right" /></button>
+                </div>
+              </>}
           </section>
-          {authorized && <MyBookings visible={view === 'bookings'} bookings={guestBookings} onStart={() => requestAccess('book', 'booking')} onView={viewBooking} onCancel={cancelBooking} />}
+          {authorized && !admin && <MyBookings visible={view === 'bookings'} bookings={guestBookings} onStart={() => requestAccess('book', 'booking')} onView={viewBooking} />}
+          {authorized && <section id="view-tour" className={view === 'tour' ? 'customer-tour' : 'hidden'} role="tabpanel" aria-labelledby="tab-tour">
+            <YachtTour goToSection={goToSection} />
+          </section>}
           {admin && <Admin visible={view === 'admin'} bookings={bookings} onSeed={seed} onClear={clearAll} onView={viewBooking} onCancel={cancelBooking} onDelete={deleteBooking} />}
         </main>
         <Footer />
